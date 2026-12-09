@@ -14,14 +14,21 @@
 const PRESETS = {
   verteserdo: {
     mid: '1JqAtCPVt-i4SD440GXcEj0c8-QCJssA',      // a térkép azonosítója (mid=…)
-    folder: 'Állománynevelési beavatkozások',     // csak ebből a rétegből (üres = mind)
-    fieldHaszn: 'Erdőnevelési beavatkozás',       // ExtendedData mező: fahasználat
+    folder: 'Állománynevelési_munkák',            // csak ebből a rétegből (üres = mind); a másik réteg az igazgatóságok határa
+    fieldHaszn: 'Használati mód',                 // ExtendedData mező: fahasználat
     fieldBefejezes: 'Várható befejezés',          // ExtendedData mező: dátum (vagy null)
     fieldLeiras: 'Állománynevelés leírása',       // ExtendedData mező: a forrás magyarázata a módhoz (vagy null)
-    // a forrás hivatalos kódokat használ (NFGY, TKGY, TI, EÜ, ET, TRV), ezeket nem kell felsorolni;
-    // BO, SZA: felkészülésként, az eddigi importokban nem fordultak elő (bizonytalan besorolás)
-    codes: { BO: 'BIZ-BONT', SZA: 'BIZ-SZA' },
-    extra: null                                    // ({folder, d}) => {címke: érték} a felugró ablakba
+    // a hivatalos nevekkel egyezőket (Növedékfokozó gyérítés, Tisztítás, Tarvágás stb.) nem kell felsorolni.
+    // 2026. 11. 23-ig kódot közöltek (NFGY, TKGY, …); a BO és az SZA felkészülésként maradt (bizonytalan besorolás).
+    codes: { 'Egészségügyi termelés': 'EÜ', 'Bontóvágás': 'BIZ-BONT', BO: 'BIZ-BONT', SZA: 'BIZ-SZA' },
+    // ({folder, d}) => {címke: érték} a felugró ablakba. A térképen csak a folyamatban lévő munkák vannak; a még el nem
+    // kezdett („TERV”) sorokat a honlapjuk PDF-je közli (pdf-table-export.mjs). A „Teljes terület” helyett a NÉBIH-é látszik.
+    extra: ({ d }) => {
+      const x = {};
+      if (d['Státusz']) x['Státusz'] = d['Státusz'].charAt(0) + d['Státusz'].slice(1).toLowerCase();
+      if (d['Érintett terület']) x['Érintett terület (forrás)'] = Number(d['Érintett terület']).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha';
+      return x;
+    }
   },
   egererdo: {
     mid: '1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao',
@@ -87,7 +94,8 @@ const withSource = (x, v, code) => { const s = sourceName(v, code); return s ? {
     const code = d[CONFIG.fieldHaszn] || null;
     const bef = CONFIG.fieldBefejezes ? d[CONFIG.fieldBefejezes] : null;
     const polys = [...p.getElementsByTagName('Polygon')];
-    const r = { nev: p.getElementsByTagName('name')[0].textContent.trim().replace(/\s+/g, ' '),
+    // „Recsk 8/F” → „Recsk 8 F”: a térkép és a nebih-export.js a „Település tag részlet” alakot várja
+    const r = { nev: p.getElementsByTagName('name')[0].textContent.trim().replace(/\s+/g, ' ').replace(/ (\d+) ?\/ ?(?=[A-ZÁÉÍÓÖŐÚÜŰ])/, ' $1 '),
       haszn: toCode(code, CONFIG.codes),
       befejezes: bef ? bef.replace(/[./]/g, '-').replace(/-$/, '') : null,
       g: polys.length ? polys.map(pg => [...pg.getElementsByTagName('outerBoundaryIs'), ...pg.getElementsByTagName('innerBoundaryIs')].map(ring)) : null };
