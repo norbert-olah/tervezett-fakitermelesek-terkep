@@ -6,7 +6,7 @@
 //
 // Használat (Node 18+, függőség nélkül):
 //   node tools/pdf-table-export.mjs <preset> <PDF-fájl vagy pdftotext-kimenet> [kimenet.json] [--nyers nyers.json]
-//   preset: bp-erdo | verteserdo | bakonyerdo | gyulaj | ipolyerdo | kaeg | parkerdo | sefag | vadex
+//   preset: bp-erdo | verteserdo | bakonyerdo | gyulaj | ipolyerdo | kaeg | pilisi-parkerdo | sefag | vadex
 //  1. Töltsd le a PDF-et (a link a data/<forrás>.js „pdf” mezőjében van).
 //  2. Futtasd a szkriptet. A PDF szövegét az Xpdf 4-es pdftotext „-table” módja olvassa ki, mert az a többsoros
 //     cellákat is a helyükön tartja (a Poppler pdftotext-jében nincs ilyen mód, a „-layout” elcsúsztatja a sorokat).
@@ -111,7 +111,7 @@ const PRESETS = {
     tobbMod: true,
     extra: r => ({ ...erintett(r), ...helyi(r), 'Faállománytípus (forrás)': r.allomany })
   },
-  parkerdo: {
+  'pilisi-parkerdo': {
     // Község, tag, részlet | Erdőrészlet teljes területe (ha) | Érintett terület (ha) | Fakitermelés módja | Védettségi kategória | NATURA 2000
     sor: new RegExp(String.raw`^(?<nev>${NEV})\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>IGEN|NEM)$`),
     javit: { 'Veresegyház 6 C': 'Veresegyház 6 C 2', 'Veresegyház 6 E': 'Veresegyház 6 E 2' },
