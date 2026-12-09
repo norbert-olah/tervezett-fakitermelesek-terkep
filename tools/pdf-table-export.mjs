@@ -84,6 +84,15 @@ const PRESETS = {
     extra: r => ({ ...erintett(r), ...helyi(r), ...(r.redukalt ? { 'Redukált terület (forrás)': ha(r.redukalt) } : {}),
                    ...(r.megjegyzes === 'Gyűjtés' ? { 'Megjegyzés (forrás)': 'Gyűjtés: a korábbi fakitermelés után már csak lakossági fagyűjtés' } : {}) })
   },
+  eszakerdo: {
+    // Erdőrészlet hármas azonosítója (Község Tag Részlet) | Erdőrészlet területe (ha) | Fakitermeléssel érintett terület (ha) |
+    // Fakitermelés módja | Országosan védett természeti terület (védett / nem védett) | Natura 2000 hálózat része (igen/nem)
+    // A részletjel néhol szóköz nélkül áll („Bánhorváti 29M”), ezt a nevNorm igazítja.
+    sor: new RegExp(String.raw`^(?<nev>${NEV})\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[a-záéíóöőúüű][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>[Ii]gen|[Nn]em)$`),
+    codes: { 'egészségügyi termelés': 'EÜ', 'fokozatos felújítóvágás': 'BIZ-FV' },
+    tobbMod: true,
+    extra: erintett
+  },
   gyulaj: {
     // Erdőrészlet | teljes terület | érintett terület | fakitermelés módja (NÉBIH-kód) | Védettség (NV, V) | Natura 2000
     sor: new RegExp(String.raw`^(?<nev>\S.*?\d+\s*\/?\s*[A-ZÁÉÍÓÖŐÚÜŰ]+(?:\s+\d+)?)\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ]{2,5})\s+(?<vedett>NV|V|FV)\s+(?<natura>IGEN|NEM)$`),
@@ -150,7 +159,7 @@ const OFFICIAL = { TI: 'Tisztítás', TKGY: 'Törzskiválasztó gyérítés', NF
   'VÁT': 'Erdőfelújítás érdekében végzett vágástakarítás', 'ÁP': 'Erdősítés érdekében végzett ápolás',
   'BEFÁP': 'Befejezett ápolás során végzett ápolóvágás', FFK: 'Faanyag felkészítése', 'FGÁ': 'Fekvő gally gyűjtése, nyesés',
   CSK: 'Cserje kitermelése', TK: 'Tuskó termelése' };
-const EXTRA_KEYS = ['BIZ-BONT', 'BIZ-SZA', 'BIZ-FEKVO'];   // bizonytalan besorolás: a térképen használt, nem hatósági kulcsok
+const EXTRA_KEYS = ['BIZ-BONT', 'BIZ-SZA', 'BIZ-FV', 'BIZ-FEKVO'];   // bizonytalan besorolás: a térképen használt, nem hatósági kulcsok
 // forrás saját elnevezése → kód: előbb a codes tábla, aztán maga a kód, aztán a hivatalos név (kis/nagybetű nem számít)
 const toCode = (v, codes) => { if (!v) return v; const s = v.trim().replace(/\s+/g, ' '), l = s.toLowerCase();
   for (const [k, c] of Object.entries(codes)) if (k.toLowerCase() === l) return c;
@@ -165,7 +174,7 @@ const withSource = (x, v, code) => { const s = sourceName(v, code); return s ? {
 // Ha egy részlet több fahasználati móddal is szerepel, a térképen egy sora lesz: a fő mód a fokozottabb fakitermelés,
 // erősebbtől a gyengébbig (az EÜ a véghasználatok után, a nevelővágások előtt), azonos módnál a nagyobb
 // érintett terület. A többi mód a „Megjegyzés” mezőbe kerül.
-const ERŐSSÉG = ['TRV', 'FVV', 'FVB', 'SZV', 'BIZ-SZA', 'BIZ-BONT', 'EÜ', 'KGH', 'NFGY', 'TKGY', 'TI', 'HGY',
+const ERŐSSÉG = ['TRV', 'FVV', 'BIZ-FV', 'FVB', 'SZV', 'BIZ-SZA', 'BIZ-BONT', 'EÜ', 'KGH', 'NFGY', 'TKGY', 'TI', 'HGY',
   'ET', 'VÁT', 'FFK', 'FGÁ', 'CSK', 'TK', 'BEFÁP', 'ÁP', 'BIZ-FEKVO'];
 const modNev = r => OFFICIAL[r.haszn] || r.mod;
 const osszevon = csoport => {
