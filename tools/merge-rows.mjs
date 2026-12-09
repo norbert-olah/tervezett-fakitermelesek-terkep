@@ -13,8 +13,11 @@
 //    A térkép ezeket halványítva, jelöléssel mutatja, és szűrővel elrejthetők;
 //  - ha egy korábban lekerült részlet újra megjelenik, a friss sor jelölés nélkül váltja fel.
 // A fájl többi mezőjét (kozzetett, importalva, megjegyzes, modleirasok) kézzel kell frissíteni.
+// A kézzel vezetett állapotjelzéseket (data/allapotok.js) nem módosítja, de kiírja, ha egy megerősítetten elvégzett
+// részlet most került le a forrásból (várható), vagy ha a forrás még közli (ha új munkát terveztek rá, át kell nézni).
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 
 const GONE = 'Lekerült a forrásból';   // index.html: GONE
@@ -60,3 +63,16 @@ console.log(`  új: ${stat.uj.length}, frissült: ${stat.valtozott.length}, vál
 console.log(`  most került le: ${stat.lekerult.length}${stat.lekerult.length ? ' – ' + stat.lekerult.join(', ') : ''}`);
 if (stat.korabbanLekerult) console.log(`  korábban lekerült, jelölve marad: ${stat.korabbanLekerult}`);
 if (stat.visszajott.length) console.log(`  újra megjelent: ${stat.visszajott.join(', ')}`);
+
+// Megerősítetten elvégzett részletek a frissítés után
+const statusFile = join(dirname(file), 'allapotok.js');
+if (existsSync(statusFile)) {
+  let jelzesek = [];
+  vm.runInNewContext(readFileSync(statusFile, 'utf8'), { ERDO: { allapotok: a => { jelzesek = a; } } });
+  const done = jelzesek.filter(j => j.forras === src.id && j.allapot === 'elvegzett');
+  const hit = rows => done.filter(j => rows.some(r => norm(r[0]) === norm(j.reszlet) || (j.ret_id != null && r[9] === j.ret_id))).map(j => j.reszlet);
+  const nowGone = hit(kept.filter(r => stat.lekerult.includes(r[0])));
+  const stillListed = hit(fresh);
+  if (nowGone.length) console.log(`  elvégzettként jelzett és most lekerült: ${nowGone.join(', ')}`);
+  if (stillListed.length) console.log(`  elvégzettként jelzett, de a forrás még közli (ha új munkát terveztek rá, a jelzést át kell nézni): ${stillListed.join(', ')}`);
+}

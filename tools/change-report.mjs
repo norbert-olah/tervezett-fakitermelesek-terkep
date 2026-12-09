@@ -10,6 +10,7 @@
 // - az új részletek;
 // - az az adat, amelyet a forrás most közöl először (korábban nem volt értéke);
 // - a fahasználat elnevezése, ha a hivatalos kód nem változott (pl. csak kis/nagybetű, vagy kód helyett teljes név).
+// Benne van viszont a kézzel vezetett állapotjelzések (data/allapotok.js) változása is, „Állapot” sorként.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -21,8 +22,17 @@ if (!oldRev) { console.error('Használat: node tools/change-report.mjs <régi re
 const GONE = 'Lekerült a forrásból', SRCNAME = 'Fahasználat a forrás szerint';
 const read = (rev, f) => rev ? execFileSync('git', ['show', `${rev}:${f}`], { encoding: 'utf8', maxBuffer: 256 << 20 }) : readFileSync(f, 'utf8');
 const files = rev => (rev ? execFileSync('git', ['ls-tree', '--name-only', rev, 'data/'], { encoding: 'utf8' }) : execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'data/'], { encoding: 'utf8' }))
-  .split('\n').filter(f => /^data\/[^/]+\.js$/.test(f));
+  .split('\n').filter(f => /^data\/[^/]+\.js$/.test(f) && f !== STATUS_FILE);
 const load = (rev, f) => { let s; vm.runInNewContext(read(rev, f), { ERDO: { add: x => { s = x; } } }); return s; };
+// kézzel vezetett állapotjelzések (data/allapotok.js); a régi revízióban még hiányozhat
+const STATUS_FILE = 'data/allapotok.js';
+const loadStatus = rev => { let a = [], t;
+  try { t = rev ? execFileSync('git', ['show', `${rev}:${STATUS_FILE}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }) : readFileSync(STATUS_FILE, 'utf8'); }
+  catch { return a; }   // ebben a revízióban még nincs ilyen fájl
+  vm.runInNewContext(t, { ERDO: { allapotok: x => { a = x; } } }); return a; };
+const normName = n => String(n).replace(/\s+/g, ' ').trim();
+const statusOf = (list, srcId, r) => list.find(j => j.forras === srcId && (normName(j.reszlet) === normName(r[0]) || (j.ret_id != null && j.ret_id === r[9])));
+const statusTxt = j => j ? `elvégezve${j.mikor ? ' (' + dt(j.mikor) + ')' : ''}` : null;
 // a hivatalos nevek az index.html MODES tömbjéből
 const OFFICIAL = Object.fromEntries([...read(newRev, 'index.html').matchAll(/\{k:'([^']+)', g:'[^']*', n:'([^']+)'/g)].map(m => [m[1], m[2]]));
 
@@ -60,6 +70,7 @@ const changes = (o, r) => {
 const before = o => [mode(o), o[2] ? 'várható befejezés: ' + dt(o[2]) : null, ...Object.entries(extras(o)).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('; ');
 
 const oldFiles = new Set(files(oldRev));
+const oldStatus = loadStatus(oldRev), newStatus = loadStatus(newRev);
 const label = rev => rev ? execFileSync('git', ['log', '-1', '--format=%h (%cs)', rev], { encoding: 'utf8' }).trim() : 'munkakönyvtár';
 const summary = [];
 let body = '';
@@ -69,10 +80,12 @@ for (const f of files(newRev)) {
   const isGone = r => !!(r && r[11] && r[11][GONE]);
   const newBy = new Map(B.rows.map(r => [r[0], r]));
   const rows = [];
-  let changed = 0, gone = 0, back = 0;
+  let changed = 0, gone = 0, back = 0, done = 0;
   for (const o of A.rows) {
     const r = newBy.get(o[0]);
     if (!r) throw new Error(`${f}: „${o[0]}” eltűnt az adatfájlból (a merge-rows.mjs megtartja a lekerülteket)`);
+    const sa = statusTxt(statusOf(oldStatus, A.id, o)), sb = statusTxt(statusOf(newStatus, B.id, r));
+    if (sa !== sb) { if (sb) done++; rows.push([o[0], 'Állapot (megerősített jelzés)', sa || 'nincs jelzés', sb || 'nincs jelzés']); }
     if (isGone(o) && isGone(r)) continue;
     if (!isGone(o) && isGone(r)) { gone++; rows.push([o[0], 'Lekerült a forrásból', before(o), 'nem szerepel a forrásban']); continue; }
     const d = changes(o, r);
@@ -81,7 +94,7 @@ for (const f of files(newRev)) {
     for (const [mi, a, b] of d) rows.push([o[0], mi, a, b]);
   }
   rows.sort((a, b) => a[0].localeCompare(b[0], 'hu', { numeric: true }));
-  summary.push(`| ${B.nev} | ${changed}${back ? ` (és ${back} újra szerepel)` : ''} | ${gone} |`);
+  summary.push(`| ${B.nev} | ${changed}${back ? ` (és ${back} újra szerepel)` : ''} | ${gone} | ${done} |`);
   body += `\n## ${B.nev}\n\nKorábbi adat: ${A.kozzetett ? 'közzétéve ' + dt(A.kozzetett) + ', ' : ''}importálva ${dt(A.importalva)} ` +
     `– új adat: ${B.kozzetett ? 'közzétéve ' + dt(B.kozzetett) + ', ' : ''}importálva ${dt(B.importalva)}\n\n`;
   body += rows.length ? '| Erdőrészlet | Mi változott | Korábban | Most |\n|---|---|---|---|\n' + rows.map(c => `| ${c.map(md).join(' | ')} |`).join('\n') + '\n' : 'Nincs változás.\n';
@@ -93,4 +106,5 @@ process.stdout.write(`# Változások a korábban is szereplő erdőrészletekné
   'Nincs benne: az új erdőrészletek (ezek a térképen láthatók); az olyan adat, amelyet a forrás most közöl először ' +
   '(pl. az érintett terület, ahol korábban nem volt megadva); és a fahasználat elnevezésének eltérése, ha a fahasználati mód nem változott ' +
   '(pl. csak kis/nagybetű, vagy rövidítés helyett teljes név).\n\n' +
-  '| Erdőgazdaság | Változott részlet | Lekerült a forrásból |\n|---|---|---|\n' + summary.join('\n') + '\n' + body);
+  'Az „Állapot” sorok a kézzel vezetett, megerősített jelzések (`data/allapotok.js`) változásai: ezek nem a forrásból származnak.\n\n' +
+  '| Erdőgazdaság | Változott részlet | Lekerült a forrásból | Elvégzettnek jelölve |\n|---|---|---|---|\n' + summary.join('\n') + '\n' + body);
