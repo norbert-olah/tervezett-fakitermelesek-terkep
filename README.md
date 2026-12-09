@@ -10,10 +10,12 @@ Háttér: a Telex 2026. 11. 23-i cikke szerint minden erdőgazdaság másképp (
 
 | Erdőgazdaság | Forrás | Formátum | Részletek |
 |---|---|---|---|
-| Budapesti Erdőgazdaság Zrt. | [2026-ban még hátralévő tervezett fakitermelések](https://www.bp-erdo.hu/hu/2026-evben-meg-hatralevo-tervezett-fakitermelesek) | HTML-táblázat (erdőrészlet + fahasználat) | 40 |
-| Vérteserdő Zrt. | [Aktuális tevékenységeink](https://verteserdo.hu/aktualis-tevekenysegeink/) | Google Saját térkép (KML), várható befejezéssel | 98 |
-| Mecsekerdő Zrt. | [Erdőkezelésünk](https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/) | Nyilvános Power BI-jelentés (ütemezett hónapok, részlethatárok WKT-ként) | 206 |
-| Egererdő Zrt. | [Fahasználatok helyei](https://www.google.com/maps/d/viewer?mid=1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao) | Google Saját térkép (KML, csak pontok), érintett terület és fatömeg | 83 |
+| Budapesti Erdőgazdaság Zrt. | [Hátralévő fakitermelési tevékenységek, 2026](https://www.bp-erdo.hu/hu/2026-november-25) | PDF-táblázat (erdőrészlet, fahasználat, érintett terület, védettség, Natura 2000) | 218 (+11 lekerült) |
+| Vérteserdő Zrt. | [Aktuális tevékenységeink](https://verteserdo.hu/aktualis-tevekenysegeink/) | Google Saját térkép (KML: folyamatban lévő munkák, várható befejezéssel) és PDF-táblázat (a még el nem kezdett, tervezett munkák is) | 172 (+38 lekerült) |
+| Mecsekerdő Zrt. | [Erdőkezelésünk](https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/) | Nyilvános Power BI-jelentés (ütemezett hónapok, részlethatárok WKT-ként) | 126 (+82 lekerült) |
+| Egererdő Zrt. | [Fahasználatok helyei](https://www.google.com/maps/d/viewer?mid=1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao) | Google Saját térkép (KML, csak pontok), érintett terület és fatömeg | 90 (+13 lekerült) |
+
+A „lekerült” részletek egy korábbi importban még szerepeltek, a forrás legutóbbi változatában már nem. A térképen a legutóbb közzétett adataikkal, halványítva és jelölve maradnak, mert a munka elkészülhetett, de el is maradhatott. A szűrők között elrejthetők. A frissítéskor az erdőrészletet a neve azonosítja: ha továbbra is szerepel a forrásban, a friss adat váltja fel a régit, így nem lesz duplikáció (`tools/merge-rows.mjs`).
 
 ## Importálási napló
 
@@ -25,20 +27,28 @@ Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<for
 | 2026-11-23 | Vérteserdő Zrt. | 2026-11-11 | 98 | első import |
 | 2026-11-23 | Mecsekerdő Zrt. | 2026-11-23 | 206 | első import (a Power BI-modell napi frissítésű; ütemezés: 2026. november–december) |
 | 2026-11-23 | Egererdő Zrt. | – | 83 | első import (a térképen nincs dátum) |
+| 2026-12-09 | Budapesti Erdőgazdaság Zrt. | 2026-11-25 | 218 (+11 lekerült) | a HTML-oldal megszűnt, helyette PDF-lista (`pdf-table-export.mjs`), már nem védett részletekkel is; 189 új, 29 frissült |
+| 2026-12-09 | Vérteserdő Zrt. | 2026-11-27 | 172 (+38 lekerült) | a KML mezői megváltoztak (a fahasználat név, nem kód); a honlap PDF-jéből a 77 még el nem kezdett („Terv”) részlet is felkerült; 112 új, 60 frissült |
+| 2026-12-09 | Mecsekerdő Zrt. | 2026-12-08 | 126 (+82 lekerült) | változatlan formátum; a novemberi ütemezés lejárt, most minden részlet decemberre van ütemezve; 2 új, 66 frissült, 58 változatlan |
+| 2026-12-09 | Egererdő Zrt. | – | 90 (+13 lekerült) | változatlan formátum (4 új részlet „Recsk 8/F” alakú névvel); 20 új, 7 frissült, 63 változatlan |
 
-A részlethatárokat, a területet, a védettséget, a Natura 2000-es státuszt és a rendeltetést a [NÉBIH Erdőtérkép](https://erdoterkep.nebih.gov.hu/) nyilvános GeoServer WFS-éből (`nebih:KUL_RESZLET_VW`) kértem le. A Vérteserdőnél a saját KML-jük, a Mecsekerdőnél a Power BI-modelljük geometriája szerepel, a BP Erdőnél és az Egererdőnél (amelynek térképén csak pontok vannak) a NÉBIH részlethatára. Letöltés: 2026. 11. 23.
+A részlethatárokat, a területet, a védettséget, a Natura 2000-es státuszt és a rendeltetést a [NÉBIH Erdőtérkép](https://erdoterkep.nebih.gov.hu/) nyilvános GeoServer WFS-éből (`nebih:KUL_RESZLET_VW`) kértem le, mindig az importálás napján. A Vérteserdő folyamatban lévő munkáinál a saját KML-jük, a Mecsekerdőnél a Power BI-modelljük geometriája szerepel. A BP Erdőnél, az Egererdőnél (amelynek térképén csak pontok vannak) és a Vérteserdő tervezett (PDF-ből származó) részleteinél a NÉBIH részlethatára.
 
-A forrásspecifikus, a NÉBIH-ben nem szereplő adatok (erdészet, ütemezett hónapok, terv állapota, üzemmód, érintett terület, fatömeg) a sor 12. elemében vannak, és a felugró ablakban jelennek meg.
+A forrásspecifikus, a NÉBIH-ben nem szereplő adatok (erdészet, ütemezett hónapok, terv állapota, státusz, üzemmód, érintett terület, fatömeg) a sor 12. elemében vannak, és a felugró ablakban jelennek meg.
 
-Ismert eltérések:
-- A Vérteserdő „Hánta” néven közölt részletei a NÉBIH-ben „Kisbér-Hánta” néven szerepelnek.
-- „Császár 29 C” a NÉBIH-ben nem található (ott 29/A, B, D, F, G van), ezért ennél nincs terület- és védettségi adat.
-- Mecsekerdő: a forrás védettsége és Natura 2000-es státusza mind a 206 részletnél egyezik a NÉBIH-hel, a részlethatárok területe is 10%-on belül. A Power BI-ban közölt részletterület 19 részletnél (mind a Sellyei erdészetben: Adorjás, Páprád, Kisszentmárton, Besence, Siklós stb.) eltér a NÉBIH-étől, jellemzően néhány tized hektárral. Kiugró a „Páprád 40 C”: a forrás 5,64 ha-t ír, a NÉBIH és a közölt határvonal is 2,92 ha-t. A térkép a NÉBIH területét mutatja.
-- Mecsekerdő: az ütemezésben a „Terv állapota” 199 részletnél „Engedélyezett”, 4-nél „Bejelentés generálva”, 2-nél „Tervezett” (egynél vegyes). Ez a felugró ablakban látszik.
-- Mecsekerdő: a lista egyéb részleteket is tartalmaz (utak, nyiladékok, vízfolyások: „Bogdása 20 ÚT 3”, „Bogdása 23 NY 1”, „Marócsa 13 VI” stb.). Ezek a NÉBIH-ben is megvannak, ezért felkerültek.
-- Egererdő: a védettség („nem védett / védett / fokozottan védett terület”) és a Natura 2000-es státusz mind a 83 részletnél egyezik a NÉBIH-hel. A pontok 4 részletnél (Erdőkövesd 9 G, Felsőtárkány 82 C, Nagyvisnyó 46 E, Mátramindszent 4 F) a NÉBIH-poligonon kívül, de attól legfeljebb 31 m-re esnek, mert a koordináták három tizedesre vannak kerekítve.
-- Egererdő: „Arló 42 G”-nél az érintett terület (10 ha) nagyobb, mint a részlet NÉBIH-területe (9,42 ha). Valószínűleg kerekítés. „Gyöngyöspata 19 B2” a NÉBIH-ben „19/B 2”, „Nagyvisnyó 48 C 1” „48/C 1” alakban szerepel. Az alrészleteket a `nebih-export.js` így keresi.
-- Egererdő: a fatömeg 17 részletnél (Pétervásárai Erdészet) nettó, 62-nél bruttó köbméterben van megadva. Az Egri Erdészet 4 részleténél se érintett terület, se fatömeg nincs kitöltve.
+Ismert eltérések (a 2026. 12. 09-i import szerint; a lekerült részletekre a korábbi megállapítások érvényesek):
+- BP Erdő: a forrás védettsége („VÉDETT / NEM VÉDETT”) és Natura 2000-es státusza mind a 218 részletnél egyezik a NÉBIH-hel. A közölt részletterület 4 részletnél eltér: „Süttő 24 A” 3,54 ha (NÉBIH: 35,45 ha) és „Süttő 12 C” 21,47 ha (NÉBIH: 21,74 ha), valószínűleg számjegycsere; „Rétság 45 A” 1,99 ha (NÉBIH: 0,74 ha) és „Rétság 45 D 1” 1,99 ha (NÉBIH: 1,92 ha). A térkép a NÉBIH területét mutatja.
+- Vérteserdő: a „Hánta” néven közölt részletek a NÉBIH-ben „Kisbér-Hánta” néven szerepelnek.
+- Vérteserdő: „Császár 29 C” (a NÉBIH-ben 29/A, B, D, F, G van) és „Komárom 12 E” (a NÉBIH-ben 12/A, B, C, NY, TI van) a NÉBIH-ben nem található. Mindkettő a KML-ből, saját határvonallal került fel, de terület- és védettségi adat nincs hozzájuk.
+- Vérteserdő: a forrás védettsége és Natura 2000-es státusza a többi 170 részletnél egyezik a NÉBIH-hel. A közölt „Teljes terület” 18 részletnél eltér a NÉBIH-étől, jellemzően néhány tized hektárral. Kiugró: „Pusztavám 31 E” 5,56 ha (NÉBIH: 3,68 ha), „Csép 5 B” 19,28 ha (NÉBIH: 17,79 ha), „Vérteskethely 12 D” 9,91 ha (NÉBIH: 8,53 ha). A térkép a NÉBIH területét mutatja.
+- Vérteserdő: a KML-ben csak a folyamatban lévő munkák vannak; a PDF ugyanezt a 95 részletet azonos dátumokkal közli, és mellettük még 77 tervezettet. A tervezetteknél nincs várható befejezés.
+- Mecsekerdő: a forrás védettsége és Natura 2000-es státusza mind a 126 részletnél egyezik a NÉBIH-hel. A Power BI-ban közölt részletterület 13 részletnél (Adorjás, Beremend, Besence, Cún, Hirics, Kisszentmárton, Páprád, Vajszló) eltér a NÉBIH-étől, legfeljebb 0,41 ha-ral. A 2026. 11. 23-i importban kiugró volt a „Páprád 40 C” (a forrás 5,64 ha-t írt, a NÉBIH és a közölt határvonal is 2,92 ha-t); ez a részlet azóta lekerült. A térkép a NÉBIH területét mutatja.
+- Mecsekerdő: az ütemezésben a „Terv állapota” mind a 126 részletnél „Engedélyezett”. Ez a felugró ablakban látszik.
+- Mecsekerdő: a lista egyéb részleteket is tartalmaz (utak, nyiladékok, vízfolyások: „Bogdása 23 NY 1”, „Marócsa 13 VI” stb.). Ezek a NÉBIH-ben is megvannak, ezért felkerültek.
+- Egererdő: a védettség („nem védett / védett / fokozottan védett terület”) és a Natura 2000-es státusz mind a 90 részletnél egyezik a NÉBIH-hel. A pontok 4 részletnél (Erdőkövesd 9 G, Fedémes 10 A, Nagyvisnyó 46 E, Mátramindszent 4 F) a NÉBIH-poligonon kívül, de attól legfeljebb 31 m-re esnek, mert a koordináták három tizedesre vannak kerekítve.
+- Egererdő: az érintett terület 3 részletnél nagyobb, mint a részlet NÉBIH-területe: „Nagyvisnyó 14 C” 12,69 ha (NÉBIH: 5,11 ha; a pont a részleten belül van), „Arló 42 G” 10 ha (NÉBIH: 9,42 ha) és „Szentdomonkos 8 B” 16,26 ha (NÉBIH: 16,25 ha). Az utóbbi kettő valószínűleg kerekítés.
+- Egererdő: „Nagyvisnyó 48 C 1” a NÉBIH-ben „48/C 1”, a lekerült „Gyöngyöspata 19 B2” „19/B 2” alakban szerepel. Az alrészleteket a `nebih-export.js` így keresi. Négy új részlet nevét „Recsk 8/F” alakban közlik; a `mymaps-kml-export.js` ezeket „Recsk 8 F” alakra hozza.
+- Egererdő: a fatömeg 25 részletnél (Pétervásárai és Egri Erdészet) nettó, 65-nél bruttó köbméterben van megadva.
 
 ## Használat
 
@@ -64,6 +74,8 @@ data/egererdo.js           Egererdő adatai
 tools/nebih-export.js      konzolscript: erdőrészlet-lista → adatsorok a NÉBIH-ből
 tools/mymaps-kml-export.js konzolscript: Google My Maps → adatsorok (poligonnál geometriával; presetek: Vérteserdő, Egererdő)
 tools/powerbi-export.js    konzolscript: Mecsekerdő Power BI-jelentés → adatsorok (geometriával)
+tools/pdf-table-export.mjs Node-szkript: PDF-táblázat → adatsorok (presetek: BP Erdő, Vérteserdő tervezett munkái)
+tools/merge-rows.mjs       Node-szkript: frissítéskor a friss sorok összefésülése az adatfájllal (lekerült részletek jelölése)
 tools/szinminta.py         a fahasználati módok színmintája (docs/img/szinminta.png)
 ```
 
@@ -81,15 +93,16 @@ Egy adatsor: `[erdőrészlet, fahasználati mód, várható befejezés, körzet,
 
 A NÉBIH WFS-e más oldalról nem hívható (nincs CORS), ezért a lekérés az Erdőtérkép oldalán, a böngésző konzoljában fut:
 
-1. **Csak erdőrészlet-lista van** (mint a BP Erdőnél): nyisd meg az https://erdoterkep.nebih.gov.hu/ oldalt, töltsd ki a `tools/nebih-export.js` `INPUT`-ját, és futtasd a konzolban.
-2. **Saját térkép van (Google My Maps):** a térkép oldalán futtasd a `tools/mymaps-kml-export.js`-t (a `CONFIG` sorban válaszd ki a presetet: `PRESETS.verteserdo` vagy `PRESETS.egererdo`), a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a térképen csak pontok vannak (Egererdő), a részlethatárt a NÉBIH adja.
-3. **Mecsekerdő (Power BI):** nyisd meg a jelentést (a link a `tools/powerbi-export.js` `CONFIG.url`-jében és a `data/mecsekerdo.js` `powerbi` mezőjében van), futtasd a konzolban a `powerbi-export.js`-t, majd a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben. A konzol kiírja a modell utolsó frissítésének idejét is (ez a `kozzetett`).
-4. A vágólapra került sorokat tedd egy `data/<forras>.js` fájlba (a meglévők mintájára, `ERDO.add({...})`), és vegyél fel hozzá egy `<script src="data/<forras>.js">` sort az `index.html`-be.
-5. Írd be az importálás dátumát a fájl `importalva` mezőjébe és az **Importálási napló** táblázatba.
-6. Ha a forrás magyarázza a fahasználati módokat, nézd meg, változtak-e: a `mymaps-kml-export.js` `PREV`-jébe másold be a `data/<forrás>.js` `modleirasok` mezőjét, és a szkript jelzi az eltérést (a Mecsekerdőnél a Power BI „Mit jelent a használati mód?” táblázatát kell átnézni). Változás esetén frissítsd a [fogalomtár](docs/fahasznalati-modok.md) „A források saját magyarázatai” fejezetét és a `modleirasok` mezőt.
-7. Vesd össze a forrás saját védettségi és Natura 2000-adatait (ha közli) a NÉBIH-ével, és az eltéréseket írd az **Ismert eltérések** közé.
+1. **Csak erdőrészlet-lista van, szövegként:** nyisd meg az https://erdoterkep.nebih.gov.hu/ oldalt, töltsd ki a `tools/nebih-export.js` `INPUT`-ját, és futtasd a konzolban.
+2. **PDF-táblázat van** (BP Erdő; a Vérteserdő tervezett munkái): töltsd le a PDF-et (a link a `data/<forrás>.js` `pdf` mezőjében van), és futtasd: `node tools/pdf-table-export.mjs bp-erdo letoltott.pdf sorok.json` (illetve `verteserdo`). Az Xpdf 4-es `pdftotext` kell hozzá, l. a szkript elején. A kimenetet add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a szkript nem tud értelmezni egy sort, vagy ismeretlen módot talál, hibával leáll: ilyenkor a forrás formátuma változott, és a presetet kell igazítani.
+3. **Saját térkép van (Google My Maps):** a térkép oldalán futtasd a `tools/mymaps-kml-export.js`-t (a `CONFIG` sorban válaszd ki a presetet: `PRESETS.verteserdo` vagy `PRESETS.egererdo`), a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a térképen csak pontok vannak (Egererdő), a részlethatárt a NÉBIH adja. Ha a szkript minden sornál ismeretlen módot (`null`) jelez, a térkép mezőnevei változtak: a presetben kell átírni őket.
+4. **Mecsekerdő (Power BI):** nyisd meg a jelentést (a link a `tools/powerbi-export.js` `CONFIG.url`-jében és a `data/mecsekerdo.js` `powerbi` mezőjében van), futtasd a konzolban a `powerbi-export.js`-t, majd a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben. A konzol kiírja a modell utolsó frissítésének idejét is (ez a `kozzetett`).
+5. **Új forrásnál** a vágólapra került sorokat tedd egy `data/<forras>.js` fájlba (a meglévők mintájára, `ERDO.add({...})`), és vegyél fel hozzá egy `<script src="data/<forras>.js">` sort az `index.html`-be. **Frissítésnél** mentsd a `nebih-export.js` kimenetét egy fájlba (a Vérteserdőnél kettőbe: térkép és PDF), és fésüld össze a meglévő adatokkal: `node tools/merge-rows.mjs data/<forrás>.js ÉÉÉÉ-HH-NN friss.txt [friss2.txt]`. A szkript a forrásban továbbra is szereplő részletek sorát a friss sorra cseréli, az újakat hozzáadja, a forrásból lekerülteket pedig „Lekerült a forrásból” jelöléssel megtartja, majd kiírja, mi változott.
+6. Írd be az importálás dátumát a fájl `importalva` mezőjébe (a `kozzetett`-et és a `megjegyzes`-t is nézd át) és az **Importálási napló** táblázatba.
+7. Ha a forrás magyarázza a fahasználati módokat, nézd meg, változtak-e: a `mymaps-kml-export.js` `PREV`-jébe másold be a `data/<forrás>.js` `modleirasok` mezőjét, és a szkript jelzi az eltérést (a Mecsekerdőnél a Power BI „Mit jelent a használati mód?” táblázatát kell átnézni). Változás esetén frissítsd a [fogalomtár](docs/fahasznalati-modok.md) „A források saját magyarázatai” fejezetét és a `modleirasok` mezőt.
+8. Vesd össze a forrás saját védettségi és Natura 2000-adatait (ha közli) a NÉBIH-ével, és az eltéréseket írd az **Ismert eltérések** közé.
 
-A szkriptek a hivatalos kódot és nevet maguktól felismerik. Ha egy forrás ettől eltérő elnevezést használ, azt a szkript `codes` (a `nebih-export.js`-ben `CODES`) táblájában kell a hivatalos kódra fordítani, és felvenni a [fogalomtár](docs/fahasznalati-modok.md) leképezési táblázatába, indoklással. A `MODES` tömb (index.html) minden NÉBIH-kódot tartalmaz, mindegyiket egy `GROUPS`-beli csoporthoz (a beavatkozás erőssége szerint) és színhez rendelve; a jelmagyarázatban csak az adatokban előforduló módok jelennek meg. Új mód vagy szín esetén a színmintát is újra kell generálni (`tools/szinminta.py`, l. a fogalomtár „Csoportosítás és színek” fejezetét). A szkriptek kiírják, ha ismeretlen módot találnak.
+A szkriptek a hivatalos kódot és nevet maguktól felismerik. Ha egy forrás ettől eltérő elnevezést használ, azt a szkript `codes` (a `nebih-export.js`-ben `CODES`, a `pdf-table-export.mjs`-ben presetenként `codes`) táblájában kell a hivatalos kódra fordítani, és felvenni a [fogalomtár](docs/fahasznalati-modok.md) leképezési táblázatába, indoklással. A `MODES` tömb (index.html) minden NÉBIH-kódot tartalmaz, mindegyiket egy `GROUPS`-beli csoporthoz (a beavatkozás erőssége szerint) és színhez rendelve; a jelmagyarázatban csak az adatokban előforduló módok jelennek meg. Új mód vagy szín esetén a színmintát is újra kell generálni (`tools/szinminta.py`, l. a fogalomtár „Csoportosítás és színek” fejezetét). A szkriptek kiírják, ha ismeretlen módot találnak.
 
 ## Ellenőrzés (CI)
 

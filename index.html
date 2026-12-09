@@ -48,6 +48,8 @@ header p{margin:0;font-size:13.5px;color:#cfe0d4}
 .item .m{flex:1;font-size:13.5px;color:var(--muted);line-height:1.25}
 .item .m small{display:block;font-size:12px}
 .item .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
+.item.gone .r,.item.gone .t,.item.gone .sw{opacity:.55}
+.item .m small.gone{font-style:italic}
 .empty{padding:16px 18px;color:var(--muted)}
 #about{flex:none;display:flex;align-items:center;gap:14px;padding:10px 18px;border-top:1px solid var(--line);background:#eef3ee;font-size:13.5px}
 #about a{color:var(--deep);font-weight:600;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:36px}
@@ -106,6 +108,7 @@ header p{margin:0;font-size:13.5px;color:#cfe0d4}
 #legend .lg.closed .lgm{display:none}
 #legend .lgh + .desc{margin-left:48px}
 .pp .mode i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.pp .gone{background:#f1f1ee;border-left:3px solid #9a9a92;padding:4px 8px;margin:0 0 8px;font-size:12.5px;line-height:1.35}
 .pp table{border-collapse:collapse;width:100%;font-size:13px}
 .pp td{padding:2px 0;vertical-align:top}
 .pp td:first-child{color:#5d6b62;padding-right:10px;white-space:nowrap}
@@ -184,6 +187,7 @@ header p{margin:0;font-size:13.5px;color:#cfe0d4}
    </div>
    <div class="sec chk">
     <label><input type="checkbox" id="onlyProt">Csak védett természeti területen</label>
+    <label><input type="checkbox" id="showGone" checked>A forrásból azóta lekerült részletek is</label>
    </div>
   </div>
   <div class="sec qsec">
@@ -288,11 +292,14 @@ function decode(s){ const pts=[]; let i=0,lat=0,lng=0;
  return pts; }
 
 const SRC = window.ERDO.sources;
+// extra mező: az importálás napja, amikor a részlet már nem szerepelt a forrásban (tools/merge-rows.mjs).
+// Az ilyen részlet a legutóbb közzétett adataival marad a térképen, halványítva, és szűrővel elrejthető.
+const GONE='Lekerült a forrásból';
 const F = [];
 SRC.forEach(s=>s.rows.forEach(a=>{
  const [nev,haszn,befejezes,korzet,ter,tulf,rend,natura,vedett,ret_id,g,x]=a;
  const m = nev.match(/^(.+) (\d+) ?([A-ZÁÉÍÓÖŐÚÜŰ0-9 ]+)$/);
- F.push({idx:F.length,src:s,nev,haszn,befejezes,korzet,ter,tulf,rend,natura,vedett,ret_id,x:x||{},
+ F.push({idx:F.length,src:s,nev,haszn,befejezes,korzet,ter,tulf,rend,natura,vedett,ret_id,x:x||{},gone:(x&&x[GONE])||null,
   hely:m?m[1]:nev,tag:m?+m[2]:0,res:m?m[3].trim():'',latlngs:g.map(poly=>poly.map(decode))});
 }));
 
@@ -318,7 +325,7 @@ const activeSrc = new Set(SRC.map(s=>s.id));
 const dashOf = m => (groupOf(m.g)||{}).s || null;
 // Vonal a zoomhoz igazítva: 14-es zoomtól 2 px, 13-on 1,5, 12 alatt 1 px; 13 alatt folytonos, mert távolról a szaggatás csak zaj.
 const lineW = z => 2*Math.min(1,Math.max(.5,(z-10)/4));
-const style = f => { const m=modeOf(f.haszn), c=m.c, z=map.getZoom(); return {color:m.lc||c,weight:lineW(z),dashArray:z<13?null:dashOf(m),fillColor:c,fillOpacity:.45}; };
+const style = f => { const m=modeOf(f.haszn), c=m.c, z=map.getZoom(); return {color:m.lc||c,weight:lineW(z),dashArray:z<13?null:dashOf(m),fillColor:c,fillOpacity:f.gone?.12:.45,opacity:f.gone?.5:1}; };
 const sw = m => `<span class="sw" style="background:${m.c}80;border-color:${m.lc||m.c};border-style:${dashOf(m)?(m.g==='egy'?'dotted':'dashed'):'solid'}"></span>`;
 const fmt = n => n==null ? '–' : n.toLocaleString('hu-HU',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s??'–').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -331,6 +338,7 @@ function popupHtml(f){ const m=modeOf(f.haszn); const c=f.layer.getBounds().getC
  const la=c.lat.toFixed(5), lo=c.lng.toFixed(5);
  return `<div class="pp"><h3>${esc(f.hely)} ${f.tag}/${esc(f.res)}</h3>
  <div class="mode"><i style="background:${m.c};box-shadow:inset 0 0 0 1px ${m.lc||m.c}"></i>${esc(m.n)} <small>(${m.g==='biz'?'bizonytalan besorolás':esc(m.k)})</small></div>
+ ${f.gone?`<div class="gone"><b>A forrásból lekerült</b> (észlelve: ${dt(f.gone)}). Az adatok a legutóbb közzétett állapotot mutatják; a munka elkészülhetett vagy elmaradhatott.</div>`:''}
  <table>
  <tr><td>Erdőgazdaság</td><td>${esc(f.src.nev)}</td></tr>
  ${f.x[SRCNAME]?`<tr><td>${SRCNAME}</td><td>${esc(f.x[SRCNAME])}</td></tr>`:''}
@@ -341,15 +349,15 @@ function popupHtml(f){ const m=modeOf(f.haszn); const c=f.layer.getBounds().getC
  <tr><td>Védettség</td><td>${esc(f.vedett)}</td></tr>
  <tr><td>Natura 2000</td><td>${esc(f.natura)}</td></tr>
  <tr><td>Tulajdon</td><td>${esc(f.tulf)}</td></tr>
- ${Object.entries(f.x).filter(([k])=>k!==SRCNAME).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
+ ${Object.entries(f.x).filter(([k])=>k!==SRCNAME&&k!==GONE).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
  </table>
  <div class="links"><a href="${esc(f.src.url)}" target="_blank" rel="noopener">Forrás</a><a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">Google Térkép</a><a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}" target="_blank" rel="noopener">OSM</a></div></div>`; }
 
 const group = L.featureGroup().addTo(map);
 F.forEach(f=>{
  f.layer = L.polygon(f.latlngs, style(f));
- f.layer.bindTooltip(`${f.hely} ${f.tag}/${f.res} – ${modeOf(f.haszn).n}`,{sticky:true});
- f.layer.on('mouseover',()=>f.layer.setStyle({weight:4,fillOpacity:.6}));
+ f.layer.bindTooltip(`${f.hely} ${f.tag}/${f.res} – ${modeOf(f.haszn).n}${f.gone?' (lekerült a forrásból)':''}`,{sticky:true});
+ f.layer.on('mouseover',()=>f.layer.setStyle({weight:4,fillOpacity:f.gone?.3:.6}));
  f.layer.on('mouseout',()=>f.layer.setStyle(Object.assign(style(f), selected===f?{weight:4,color:'#111'}:{})));
  f.layer.on('click',e=>select(f,false,e.latlng));
  f.label = L.tooltip({permanent:true,direction:'center',className:'lbl'}).setContent(`${f.tag}/${f.res}`).setLatLng(f.layer.getBounds().getCenter());
@@ -379,7 +387,7 @@ map.on('popupclose',e=>{ if(e.popup===pop){ pop=null; deselect(); } });
 
 const $ = id => document.getElementById(id);
 function baseFilter(f){ const q=$('q').value.trim().toLowerCase().replace(/\s+/g,' ');
- return activeSrc.has(f.src.id) && (!$('onlyProt').checked || /^Védett/.test(f.vedett||'')) &&
+ return activeSrc.has(f.src.id) && (!$('onlyProt').checked || /^Védett/.test(f.vedett||'')) && ($('showGone').checked || !f.gone) &&
   (!q || `${f.hely} ${f.tag} ${f.res} ${f.hely} ${f.tag}/${f.res} ${f.haszn} ${modeOf(f.haszn).n}`.toLowerCase().includes(q)); }
 const visible = () => F.filter(f=>baseFilter(f) && !offModes.has(f.haszn));
 
@@ -400,8 +408,9 @@ $('legend').innerHTML = usedGroups.map((g,gi)=>{ const ms=usedModes.filter(m=>m.
   `<div class="desc" id="dg${gi}">${esc(g.d)}<button class="more" type="button" data-gls="g-${g.k}">bővebben</button></div><div class="lgm">`+
   ms.map(m=>{ const i=usedModes.indexOf(m); return `<label><input type="checkbox" checked data-k="${esc(m.k)}">${sw(m)}${esc(m.n)}${m.d?`<button class="info" type="button" data-d="${i}" aria-label="Mit jelent?">?</button>`:''}<span class="n" data-mn="${esc(m.k)}"></span></label><div class="desc" id="d${i}">${esc(m.d)}<button class="more" type="button" data-gls="m${i}">bővebben</button></div>`; }).join('')+
   `</div></div>`; }).join('');
-$('srcList').innerHTML = SRC.map(s=>`<li><b>${esc(s.nev)}</b> · <span class="meta">${s.rows.length} erdőrészlet</span><br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a><br>
- <span class="meta"><span>Közzétéve: ${dt(s.kozzetett)||'nincs megadva'}</span> · <span>Letöltve és importálva: ${dt(s.importalva)}</span></span></li>`).join('') +
+$('srcList').innerHTML = SRC.map(s=>{ const g=F.filter(f=>f.src===s&&f.gone).length;
+ return `<li><b>${esc(s.nev)}</b> · <span class="meta">${s.rows.length-g} erdőrészlet${g?`, további ${g} azóta lekerült a forrásból`:''}</span><br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a><br>
+ <span class="meta"><span>Közzétéve: ${dt(s.kozzetett)||'nincs megadva'}</span> · <span>Letöltve és importálva: ${dt(s.importalva)}</span></span></li>`; }).join('') +
  `<li><b>NÉBIH Erdőtérkép</b><br><a href="https://erdoterkep.nebih.gov.hu/" target="_blank" rel="noopener">https://erdoterkep.nebih.gov.hu/</a><br>
  <span class="meta">Részlethatárok, terület, védettség, Natura 2000, rendeltetés; élő WMS-réteg</span></li>` +
  `<li><b>Turistautak (OpenStreetMap.hu)</b><br><a href="https://turistautak.openstreetmap.hu/" target="_blank" rel="noopener">https://turistautak.openstreetmap.hu/</a><br>
@@ -432,10 +441,11 @@ function render(){
  usedModes.forEach(m=>{ const fs=bf.filter(f=>f.haszn===m.k); document.querySelector(`[data-mn="${m.k}"]`).textContent=`${fs.length} db · ${fmt(sum(fs))} ha`; });
  usedGroups.forEach(g=>{ const fs=bf.filter(f=>modeOf(f.haszn).g===g.k); document.querySelector(`[data-gn="${g.k}"]`).textContent=`${fs.length} db · ${Math.round(sum(fs)).toLocaleString('hu-HU')} ha`; });
  SRC.forEach(s=>{ const fs=F.filter(f=>f.src===s); document.querySelector(`[data-sn="${s.id}"]`).textContent=`${fs.length} db`; });
- // mobilon a „Szűrők” gomb jelvénye mutatja, hány szűrő tér el az alapállástól (kikapcsolt forrás/mód, „csak védett”)
- const off=SRC.length-activeSrc.size+usedModes.filter(m=>offModes.has(m.k)).length, n=off+($('onlyProt').checked?1:0);
+ // mobilon a „Szűrők” gomb jelvénye mutatja, hány szűrő tér el az alapállástól (kikapcsolt forrás/mód, „csak védett”, lekerültek elrejtve)
+ const prot=$('onlyProt').checked, hideGone=!$('showGone').checked;
+ const off=SRC.length-activeSrc.size+usedModes.filter(m=>offModes.has(m.k)).length, n=off+prot+hideGone;
  $('fltBtn').querySelector('.c').textContent=n||'';
- $('fltBtn').setAttribute('aria-label',n?`Szűrők: ${[off?`${off} kikapcsolva`:'',$('onlyProt').checked?'csak védett':''].filter(Boolean).join(', ')}`:'Szűrők');
+ $('fltBtn').setAttribute('aria-label',n?`Szűrők: ${[off?`${off} kikapcsolva`:'',prot?'csak védett':'',hideGone?'lekerültek nélkül':''].filter(Boolean).join(', ')}`:'Szűrők');
  let html='';
  SRC.filter(s=>activeSrc.has(s.id)).forEach(s=>{
   const sv=vis.filter(f=>f.src===s); if(!sv.length) return;
@@ -444,7 +454,7 @@ function render(){
   html+=Object.keys(byTown).sort((a,b)=>a.localeCompare(b,'hu')).map(t=>{
    const it=byTown[t].sort((a,b)=>a.tag-b.tag||a.res.localeCompare(b.res,'hu'));
    return `<div class="grp">${esc(t)} <small>· ${it.length} részlet, ${fmt(sum(it))} ha</small></div>`+
-    it.map(f=>`<button class="item${selected===f?' sel':''}" type="button" data-i="${f.idx}">${sw(modeOf(f.haszn))}<span class="r">${f.tag}/${esc(f.res)}</span><span class="m">${esc(modeOf(f.haszn).n)}${f.befejezes?`<small>befejezés: ${dt(f.befejezes)}</small>`:''}</span><span class="t">${fmt(f.ter)} ha</span></button>`).join('');
+    it.map(f=>`<button class="item${selected===f?' sel':''}${f.gone?' gone':''}" type="button" data-i="${f.idx}">${sw(modeOf(f.haszn))}<span class="r">${f.tag}/${esc(f.res)}</span><span class="m">${esc(modeOf(f.haszn).n)}${f.gone?`<small class="gone">lekerült a forrásból</small>`:f.befejezes?`<small>befejezés: ${dt(f.befejezes)}</small>`:''}</span><span class="t">${fmt(f.ter)} ha</span></button>`).join('');
   }).join('');
  });
  $('list').innerHTML = html || '<div class="empty">Nincs a szűrésnek megfelelő erdőrészlet.</div>';
@@ -467,6 +477,7 @@ function fitAll(){ if(!group.getLayers().length) return;
  const cov=mq.matches&&state==='half'?Math.max(0,heights().half-barH):0;   // teljes állásnál úgysem látszik a térkép: lecsukáskor legyen jó
  map.fitBounds(group.getBounds(),{paddingTopLeft:[30,30],paddingBottomRight:[30,30+cov]}); }
 $('onlyProt').addEventListener('change',render);
+$('showGone').addEventListener('change',render);
 $('q').addEventListener('input',render);
 $('list').addEventListener('click',e=>{ const b=e.target.closest('.item'); if(!b) return; select(F[+b.dataset.i],true); });
 // A szűrők a lista fölött nyílnak: nyitáskor a tetejére görgetünk, különben a lista közepéről nézve nem látszana semmi változás.
