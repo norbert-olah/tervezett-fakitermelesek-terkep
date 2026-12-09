@@ -19,7 +19,7 @@ A „lekerült” részletek egy korábbi importban még szerepeltek, a forrás 
 
 ## Importálási napló
 
-Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
+Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A frissítések erdőrészletenkénti változáslistája a [docs/frissitesek](docs/frissitesek/) mappában van (2026-12-09: [változások](docs/frissitesek/2026-12-09.md)). A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
 
 | Importálva | Erdőgazdaság | Forrás közzététele | Részletek | Megjegyzés |
 |---|---|---|---|---|
@@ -76,6 +76,8 @@ tools/mymaps-kml-export.js konzolscript: Google My Maps → adatsorok (poligonn�
 tools/powerbi-export.js    konzolscript: Mecsekerdő Power BI-jelentés → adatsorok (geometriával)
 tools/pdf-table-export.mjs Node-szkript: PDF-táblázat → adatsorok (presetek: BP Erdő, Vérteserdő tervezett munkái)
 tools/merge-rows.mjs       Node-szkript: frissítéskor a friss sorok összefésülése az adatfájllal (lekerült részletek jelölése)
+tools/change-report.mjs    Node-szkript: erdőrészletenkénti változáslista két git-változat között (docs/frissitesek/)
+docs/frissitesek/          frissítésenként a részletes változáslista
 tools/szinminta.py         a fahasználati módok színmintája (docs/img/szinminta.png)
 ```
 
@@ -98,7 +100,7 @@ A NÉBIH WFS-e más oldalról nem hívható (nincs CORS), ezért a lekérés az 
 3. **Saját térkép van (Google My Maps):** a térkép oldalán futtasd a `tools/mymaps-kml-export.js`-t (a `CONFIG` sorban válaszd ki a presetet: `PRESETS.verteserdo` vagy `PRESETS.egererdo`), a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a térképen csak pontok vannak (Egererdő), a részlethatárt a NÉBIH adja. Ha a szkript minden sornál ismeretlen módot (`null`) jelez, a térkép mezőnevei változtak: a presetben kell átírni őket.
 4. **Mecsekerdő (Power BI):** nyisd meg a jelentést (a link a `tools/powerbi-export.js` `CONFIG.url`-jében és a `data/mecsekerdo.js` `powerbi` mezőjében van), futtasd a konzolban a `powerbi-export.js`-t, majd a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben. A konzol kiírja a modell utolsó frissítésének idejét is (ez a `kozzetett`).
 5. **Új forrásnál** a vágólapra került sorokat tedd egy `data/<forras>.js` fájlba (a meglévők mintájára, `ERDO.add({...})`), és vegyél fel hozzá egy `<script src="data/<forras>.js">` sort az `index.html`-be. **Frissítésnél** mentsd a `nebih-export.js` kimenetét egy fájlba (a Vérteserdőnél kettőbe: térkép és PDF), és fésüld össze a meglévő adatokkal: `node tools/merge-rows.mjs data/<forrás>.js ÉÉÉÉ-HH-NN friss.txt [friss2.txt]`. A szkript a forrásban továbbra is szereplő részletek sorát a friss sorra cseréli, az újakat hozzáadja, a forrásból lekerülteket pedig „Lekerült a forrásból” jelöléssel megtartja, majd kiírja, mi változott.
-6. Írd be az importálás dátumát a fájl `importalva` mezőjébe (a `kozzetett`-et és a `megjegyzes`-t is nézd át) és az **Importálási napló** táblázatba.
+6. Írd be az importálás dátumát a fájl `importalva` mezőjébe (a `kozzetett`-et és a `megjegyzes`-t is nézd át) és az **Importálási napló** táblázatba. Készítsd el a részletes változáslistát: `node tools/change-report.mjs HEAD > docs/frissitesek/ÉÉÉÉ-HH-NN.md` (a munkakönyvtárat veti össze az utolsó commit-tal; az új, a frissült – mezőnként a régi és az új értékkel – és a lekerült részletek, erdőgazdaságonként).
 7. Ha a forrás magyarázza a fahasználati módokat, nézd meg, változtak-e: a `mymaps-kml-export.js` `PREV`-jébe másold be a `data/<forrás>.js` `modleirasok` mezőjét, és a szkript jelzi az eltérést (a Mecsekerdőnél a Power BI „Mit jelent a használati mód?” táblázatát kell átnézni). Változás esetén frissítsd a [fogalomtár](docs/fahasznalati-modok.md) „A források saját magyarázatai” fejezetét és a `modleirasok` mezőt.
 8. Vesd össze a forrás saját védettségi és Natura 2000-adatait (ha közli) a NÉBIH-ével, és az eltéréseket írd az **Ismert eltérések** közé.
 
