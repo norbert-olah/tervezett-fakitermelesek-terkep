@@ -1,13 +1,15 @@
-// Változáslista: a data/*.js két változatának összevetése erdőrészletenként, markdownban
+// Változáslista: mi változott a korábban is szereplő erdőrészleteknél, és mi került le a forrásból
 // ---------------------------------------------------------------
 // Használat (Node 18+, függőség nélkül, a repó gyökeréből):
 //   node tools/change-report.mjs <régi git-revízió> [<új git-revízió>] > docs/frissitesek/<ÉÉÉÉ-HH-NN>.md
 //   Ha az új revízió hiányzik, a munkakönyvtár data/*.js fájljait veszi.
 //   Pl. frissítés után, commit előtt: node tools/change-report.mjs HEAD > docs/frissitesek/2026-12-09.md
 //
-// Erdőgazdaságonként három táblázat: új, frissült (mezőnként a régi és az új érték), a forrásból lekerült részletek.
-// Az erdőrészletet a neve azonosítja (mint a merge-rows.mjs-ben). Nem számít változásnak, ha a forrás
-// fahasználat-elnevezésében csak a kis- és nagybetűk térnek el.
+// Erdőgazdaságonként egy táblázat, mindegyik azonos oszlopokkal: erdőrészlet, mi változott, korábban, most.
+// Az erdőrészletet a neve azonosítja (mint a merge-rows.mjs-ben). Kimarad, ami a térképről is kiderül vagy nem változás:
+// - az új részletek;
+// - az az adat, amelyet a forrás most közöl először (korábban nem volt értéke);
+// - a fahasználat elnevezése, ha a hivatalos kód nem változott (pl. csak kis/nagybetű, vagy kód helyett teljes név).
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -21,6 +23,8 @@ const read = (rev, f) => rev ? execFileSync('git', ['show', `${rev}:${f}`], { en
 const files = rev => (rev ? execFileSync('git', ['ls-tree', '--name-only', rev, 'data/'], { encoding: 'utf8' }) : execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'data/'], { encoding: 'utf8' }))
   .split('\n').filter(f => /^data\/[^/]+\.js$/.test(f));
 const load = (rev, f) => { let s; vm.runInNewContext(read(rev, f), { ERDO: { add: x => { s = x; } } }); return s; };
+// a hivatalos nevek az index.html MODES tömbjéből
+const OFFICIAL = Object.fromEntries([...read(newRev, 'index.html').matchAll(/\{k:'([^']+)', g:'[^']*', n:'([^']+)'/g)].map(m => [m[1], m[2]]));
 
 const decode = s => { const pts = []; let i = 0, lat = 0, lng = 0;
   while (i < s.length) { const v = [0, 0];
@@ -28,64 +32,65 @@ const decode = s => { const pts = []; let i = 0, lat = 0, lng = 0;
     lat += v[0]; lng += v[1]; pts.push([lat / 1e5, lng / 1e5]); }
   return pts; };
 // a határvonal területe (ha), közelítő síkvetülettel – csak a változás érzékeltetésére
-const geoHa = g => g ? g.reduce((sum, poly) => sum + poly.map(decode).reduce((a, ring, k) => {
+const geoHa = g => g.reduce((sum, poly) => sum + poly.map(decode).reduce((a, ring, k) => {
   const k0 = Math.cos(ring[0][0] * Math.PI / 180), M = 111320; let s = 0;
   for (let i = 0; i < ring.length - 1; i++) s += (ring[i][1] * k0 * M) * (ring[i + 1][0] * M) - (ring[i + 1][1] * k0 * M) * (ring[i][0] * M);
-  return a + (k ? -1 : 1) * Math.abs(s / 2) / 1e4; }, 0), 0) : null;
+  return a + (k ? -1 : 1) * Math.abs(s / 2) / 1e4; }, 0), 0);
 
-const num = v => v == null ? '–' : v.toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dt = s => s ? s.replace(/-/g, '. ') + '.' : '–';
-const md = s => String(s ?? '–').replace(/\|/g, '\\|').replace(/\n/g, ' ');
-const FIELDS = [[1, 'Fahasználati mód (kód)'], [2, 'Várható befejezés', dt], [3, 'Erdőtervezési körzet'], [4, 'Terület (NÉBIH, ha)', num],
-  [5, 'Tulajdon'], [6, 'Rendeltetés'], [7, 'Natura 2000'], [8, 'Védettség'], [9, 'NÉBIH RET_ID']];
-const sameName = (a, b) => (a ?? '').toLowerCase() === (b ?? '').toLowerCase();
-const extras = r => { const x = { ...(r[11] || {}) }; delete x[GONE]; return x; };
-const mode = r => r[1] + (r[11] && r[11][SRCNAME] ? ` („${r[11][SRCNAME]}”)` : '');
-const extraText = r => Object.entries(extras(r)).filter(([k]) => k !== SRCNAME).map(([k, v]) => `${k}: ${v}`).join('; ') || '–';
+const ha = v => v.toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha';
+const dt = s => s.replace(/-/g, '. ') + '.';
+const md = s => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const empty = v => v == null || v === '';
+const mode = r => `${cap((r[11] && r[11][SRCNAME]) || OFFICIAL[r[1]] || r[1])} (${r[1]})`;
+const FIELDS = [[2, 'Várható befejezés', dt], [3, 'Erdőtervezési körzet'], [4, 'Terület (NÉBIH)', ha], [5, 'Tulajdon'], [6, 'Rendeltetés'],
+  [7, 'Natura 2000'], [8, 'Védettség'], [9, 'NÉBIH-azonosító (RET_ID)']];
+const extras = r => { const x = { ...(r[11] || {}) }; delete x[GONE]; delete x[SRCNAME]; return x; };
 
-const diff = (o, r) => {
+// a korábban is szereplő részlet változásai: [mi, korábban, most]
+const changes = (o, r) => {
   const d = [];
-  for (const [i, l, f = v => v] of FIELDS) if (o[i] !== r[i]) d.push([l, f(o[i]), f(r[i])]);
+  if (o[1] !== r[1]) d.push(['Fahasználati mód', mode(o), mode(r)]);
+  for (const [i, l, f = v => v] of FIELDS) if (!empty(o[i]) && o[i] !== r[i]) d.push([l, f(o[i]), empty(r[i]) ? 'nincs megadva' : f(r[i])]);
   const ox = extras(o), nx = extras(r);
-  for (const k of new Set([...Object.keys(ox), ...Object.keys(nx)])) {
-    if (k === SRCNAME ? sameName(ox[k], nx[k]) : ox[k] === nx[k]) continue;
-    d.push([k, ox[k] ?? '–', nx[k] ?? '–']);
-  }
-  if (JSON.stringify(o[10]) !== JSON.stringify(r[10])) d.push(['Részlethatár', `${num(geoHa(o[10]))} ha (a határvonal szerint)`, `${num(geoHa(r[10]))} ha (a határvonal szerint)`]);
+  for (const k of Object.keys(ox)) if (!empty(ox[k]) && ox[k] !== nx[k]) d.push([k, ox[k], empty(nx[k]) ? 'nincs megadva' : nx[k]]);
+  if (o[10] && r[10] && JSON.stringify(o[10]) !== JSON.stringify(r[10])) d.push(['Részlethatár (a rajz szerinti terület)', ha(geoHa(o[10])), ha(geoHa(r[10]))]);
   return d;
 };
+const before = o => [mode(o), o[2] ? 'várható befejezés: ' + dt(o[2]) : null, ...Object.entries(extras(o)).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('; ');
 
-const oldFiles = new Set(files(oldRev)), newFiles = files(newRev);
-const label = rev => rev ? execFileSync('git', ['log', '-1', '--format=%h (%cs, %s)', rev], { encoding: 'utf8' }).trim() : 'munkakönyvtár';
-let out = `# Változások erdőrészletenként\n\nÖsszevetve: ${md(label(oldRev))} → ${md(label(newRev))}, a \`tools/change-report.mjs\` szerint. ` +
-  'Az erdőrészletet a neve azonosítja. Nem számít változásnak, ha a forrás fahasználat-elnevezésében csak a kis- és nagybetűk térnek el. ' +
-  'A „Fahasználat a forrás szerint” mező csak akkor van kitöltve, ha a forrás a hivatalostól eltérő elnevezést használ (ott a „–” a hivatalos nevet jelenti). ' +
-  'A „Lekerült a forrásból” részletek a térképen jelölve maradnak, a legutóbb közzétett adataikkal.\n';
+const oldFiles = new Set(files(oldRev));
+const label = rev => rev ? execFileSync('git', ['log', '-1', '--format=%h (%cs)', rev], { encoding: 'utf8' }).trim() : 'munkakönyvtár';
 const summary = [];
-for (const f of newFiles) {
-  const B = load(newRev, f), A = oldFiles.has(f) ? load(oldRev, f) : { rows: [] };
-  const oldBy = new Map(A.rows.map(r => [r[0], r]));
-  const uj = [], frissult = [], lekerult = [];
-  for (const r of B.rows) {
-    const o = oldBy.get(r[0]), gone = !!(r[11] && r[11][GONE]), wasGone = !!(o && o[11] && o[11][GONE]);
-    if (!o) uj.push(r);
-    else if (gone && !wasGone) lekerult.push(r);
-    else { const d = diff(o, r); if (wasGone && !gone) d.unshift(['Újra a forrásban', 'lekerült: ' + dt(o[11][GONE]), 'igen']); if (d.length) frissult.push([r, d]); }
+let body = '';
+for (const f of files(newRev)) {
+  if (!oldFiles.has(f)) continue;
+  const A = load(oldRev, f), B = load(newRev, f);
+  const isGone = r => !!(r && r[11] && r[11][GONE]);
+  const newBy = new Map(B.rows.map(r => [r[0], r]));
+  const rows = [];
+  let changed = 0, gone = 0, back = 0;
+  for (const o of A.rows) {
+    const r = newBy.get(o[0]);
+    if (!r) throw new Error(`${f}: „${o[0]}” eltűnt az adatfájlból (a merge-rows.mjs megtartja a lekerülteket)`);
+    if (isGone(o) && isGone(r)) continue;
+    if (!isGone(o) && isGone(r)) { gone++; rows.push([o[0], 'Lekerült a forrásból', before(o), 'nem szerepel a forrásban']); continue; }
+    const d = changes(o, r);
+    if (isGone(o)) { back++; d.unshift(['Újra szerepel a forrásban', 'lekerült (' + dt(o[11][GONE]) + ')', 'szerepel']); }
+    else if (d.length) changed++;
+    for (const [mi, a, b] of d) rows.push([o[0], mi, a, b]);
   }
-  const sort = (a, b) => a.localeCompare(b, 'hu', { numeric: true });
-  uj.sort((a, b) => sort(a[0], b[0])); lekerult.sort((a, b) => sort(a[0], b[0])); frissult.sort((a, b) => sort(a[0][0], b[0][0]));
-  summary.push(`| ${B.nev} | ${B.rows.filter(r => !(r[11] && r[11][GONE])).length} | ${uj.length} | ${frissult.length} | ${lekerult.length} |`);
-  out += `\n## ${B.nev}\n\nKözzétéve: ${dt(A.kozzetett)} → ${dt(B.kozzetett)}; importálva: ${dt(A.importalva)} → ${dt(B.importalva)}\n\n` +
-    `Új: ${uj.length}, frissült: ${frissult.length}, lekerült a forrásból: ${lekerult.length}.\n`;
-  out += `\n### Új részletek (${uj.length})\n\n`;
-  out += uj.length ? '| Erdőrészlet | Fahasználati mód (a forrás elnevezése) | Várható befejezés | Terület (NÉBIH, ha) | Védettség | Natura 2000 | A forrás további adatai |\n|---|---|---|---|---|---|---|\n' +
-    uj.map(r => `| ${md(r[0])} | ${md(mode(r))} | ${dt(r[2])} | ${num(r[4])} | ${md(r[8])} | ${md(r[7])} | ${md(extraText(r))} |`).join('\n') + '\n' : 'Nincs.\n';
-  out += `\n### Frissült részletek (${frissult.length})\n\nMinden megváltozott mező külön sorban.\n\n`;
-  out += frissult.length ? '| Erdőrészlet | Mező | Korábban | Most |\n|---|---|---|---|\n' +
-    frissult.flatMap(([r, d]) => d.map(([l, a, b], i) => `| ${i ? '' : md(r[0])} | ${md(l)} | ${md(a)} | ${md(b)} |`)).join('\n') + '\n' : 'Nincs.\n';
-  out += `\n### A forrásból lekerült részletek (${lekerult.length})\n\nA legutóbb közzétett adataikkal.\n\n`;
-  out += lekerult.length ? '| Erdőrészlet | Fahasználati mód (a forrás elnevezése) | Várható befejezés | Terület (NÉBIH, ha) | A forrás további adatai |\n|---|---|---|---|---|\n' +
-    lekerult.map(r => `| ${md(r[0])} | ${md(mode(r))} | ${dt(r[2])} | ${num(r[4])} | ${md(extraText(r))} |`).join('\n') + '\n' : 'Nincs.\n';
+  rows.sort((a, b) => a[0].localeCompare(b[0], 'hu', { numeric: true }));
+  summary.push(`| ${B.nev} | ${changed}${back ? ` (és ${back} újra szerepel)` : ''} | ${gone} |`);
+  body += `\n## ${B.nev}\n\nKorábbi adat: ${A.kozzetett ? 'közzétéve ' + dt(A.kozzetett) + ', ' : ''}importálva ${dt(A.importalva)} ` +
+    `– új adat: ${B.kozzetett ? 'közzétéve ' + dt(B.kozzetett) + ', ' : ''}importálva ${dt(B.importalva)}\n\n`;
+  body += rows.length ? '| Erdőrészlet | Mi változott | Korábban | Most |\n|---|---|---|---|\n' + rows.map(c => `| ${c.map(md).join(' | ')} |`).join('\n') + '\n' : 'Nincs változás.\n';
 }
-out = out.replace('\n', '\n\n| Erdőgazdaság | Most a forrásban | Új | Frissült | Lekerült |\n|---|---|---|---|---|\n' + summary.join('\n') + '\n');
-process.stdout.write(out);
+process.stdout.write(`# Változások a korábban is szereplő erdőrészleteknél\n\n` +
+  `Összevetve: ${label(oldRev)} → ${label(newRev)}, a \`tools/change-report.mjs\` szerint.\n\n` +
+  'Erdőgazdaságonként egy táblázat. Benne van minden erdőrészlet, amely a korábbi adatokban már szerepelt, és most másképp szerepel, ' +
+  'valamint az is, amely a forrás új változatában már nem szerepel. Egy sor egy megváltozott adat; ha egy részletnél több adat változott, több sora van.\n\n' +
+  'Nincs benne: az új erdőrészletek (ezek a térképen láthatók); az olyan adat, amelyet a forrás most közöl először ' +
+  '(pl. az érintett terület, ahol korábban nem volt megadva); és a fahasználat elnevezésének eltérése, ha a fahasználati mód nem változott ' +
+  '(pl. csak kis/nagybetű, vagy rövidítés helyett teljes név).\n\n' +
+  '| Erdőgazdaság | Változott részlet | Lekerült a forrásból |\n|---|---|---|\n' + summary.join('\n') + '\n' + body);
