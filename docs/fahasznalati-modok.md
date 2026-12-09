@@ -51,9 +51,9 @@ Az „Erdőfelújítási kötelezettség” oszlopban a *záródási kivétel* a
 | TRV | Tarvágás | Véghasználat: az állomány kitermelése egyetlen beavatkozással. A törvény korlátozza az egybefüggő, felújítási kötelezettség alatt álló terület nagyságát (5–20 ha, a domborzattól és az erdő természetességi állapotától függően). | nem | határidős | Evt. 71. § (1) c), 74. § (1); NÉBIH 2019 |
 | EÜ | Egészségügyi fakitermelés | Elhalt, súlyosan sérült, illetve kártevők elszaporodását okozó fák kivétele. Bejelentett erdőkár után a faállomány legfeljebb 10%-áig. | jellemzően igen | a kódnál nincs külön kimondva | Evt. 71. § (1) g); NÉBIH 2019 |
 | ET | Egyéb termelés | Minden más fakitermelés, például fátlan terület fenntartása vagy balesetveszély megelőzése. | változó | „erdőfelújítási kötelezettség nem keletkezik” | Evt. 71. § (1) h); Vhr. 21. § (8) c); NÉBIH 2019 |
-| VÁT | Erdőfelújítás érdekében végzett vágástakarítás | Egy korábban bejelentett fakitermelés után ottmaradt faanyag összegyűjtése. A jelenlegi adatokban nem szerepel. | – | – | Vhr. 43. § (8); NÉBIH 2019 |
+| VÁT | Erdőfelújítás érdekében végzett vágástakarítás | Egy korábban bejelentett fakitermelés után ottmaradt faanyag összegyűjtése. | – | – | Vhr. 43. § (8); NÉBIH 2019 |
 
-A NÉBIH a fakitermelési módok mellett *haszonvételi módokat* is használ (ÁP, BEFÁP, FFK, FGÁ, CSK, TK: ápolás, felkészítés, gallygyűjtés, cserje- és tuskótermelés). Ezek közül a jelenlegi adatokban csak az FFK szerepel (a BP Erdőnél, l. a leképezés 7. pontját), de a rendszer mindet ismeri (NÉBIH 2019, 4. o.).
+A NÉBIH a fakitermelési módok mellett *haszonvételi módokat* is használ (ÁP, BEFÁP, FFK, FGÁ, CSK, TK: ápolás, felkészítés, gallygyűjtés, cserje- és tuskótermelés). Ezek közül a jelenlegi adatokban az FFK (BP Erdő, Gyulaj, Ipoly Erdő, KAEG; l. a leképezés 7. pontját), az FGÁ és a CSK (SEFAG) szerepel, de a rendszer mindet ismeri (NÉBIH 2019, 4. o.).
 
 ## Üzemmódok
 
@@ -91,6 +91,7 @@ Ha egy forrás elnevezése nem feleltethető meg egyértelműen egy hatósági k
 |---|---|---|---|
 | `BIZ-BONT` | bontás (bontóvágás vagy szálalóvágás) | FVB (valószínű), SZV | Vérteserdő „Bontóvágás” (korábban `BO` kód); a BP Erdő 2026. 11. 17-i listája |
 | `BIZ-SZA` | szerkezetátalakítás | TRV, FVB/FVV, ET | Vérteserdő `SZA` (felkészülésként); a BP Erdő 2026. 11. 17-i listája |
+| `BIZ-FEKVO` | fekvő fa felkészítése | FFK, FGÁ, EÜ | Pilisi Parkerdő, SEFAG „Fekvő fa felkészítése”; Bakonyerdő „Haszonvétel - Fekvő fa felkészítés”; KAEG „fekvő fa és gally gyűjtése”; l. a leképezés 11. pontját |
 
 A források saját magyarázatainak átnézése, és a bizonytalan esetek tisztázása: #20.
 
@@ -116,11 +117,25 @@ Ahol egy erdőgazdaság maga is elmagyarázza, mit ért egy-egy módon, azt itt 
 
 **BP Erdő** – sem a 2026. 11. 17-i HTML-listán (azóta megszűnt), sem a 2026. 11. 25-i [PDF-listán](https://www.bp-erdo.hu/hu/2026-november-25) nincs magyarázat, és más, a módokat magyarázó oldalt sem találtam. A PDF-lista viszont már a hivatalos nevekhez közeli elnevezéseket használ, „bontás” és „szerkezetátalakítás” nincs benne (l. a leképezés 2. és 3. pontját).
 
+**Bakonyerdő** – a [PDF-lista](https://bakonyerdo.hu/node/1124) elején „Értelmezés” tábla van (átnézve: 2026. 12. 09.).
+- *Tisztítás, törzskiválasztó és növedékfokozó gyérítés:* közös magyarázat, erdőnevelési célú beavatkozás.
+- *Tarvágás:* egy lépésben, az egészségi állapot vagy a fafajok tulajdonságai miatt, jellemzően idegenhonos állományban; fafajcserénél őshonos fafajjal újítják fel.
+- *Fokozatos felújítóvágás bontása és végvágása, szálalóvágás:* közös magyarázat: finom léptékben, „szálalva” vagy kisebb-nagyobb csoportokban, több lépésben, akár több évtized alatt. Ez a három mód együttes leírása, a leképezést nem módosítja.
+- *Készletgondozó használat:* örökerdő üzemmódban, folyamatos erdőborítás mellett. Megfelel a 2017 utáni jelentésnek (l. 4.).
+- *Egészségügyi termelés:* fapusztulás miatt. *Egyéb termelés:* pl. közlekedést, épületeket veszélyeztető fák, légvezetékek védőzónája.
+- A tábla alatt: a „redukált terület” a kivágott fák által elfoglalt terület, csak véghasználatnál értelmezett; a „Gyűjtés” megjegyzés azt jelenti, hogy a korábbi fakitermelés után ott már csak lakossági fagyűjtés folyik. Mindkettő a felugró ablakban jelenik meg.
+
+**Pilisi Parkerdő** – az [Erdészeti beavatkozások](https://parkerdo.hu/erdeszeti-beavatkozasok/) oldalon módonként rövid leírás van (átnézve: 2026. 12. 09.). A tisztítás, a gyérítések, a készletgondozó használat, a szálalóvágás, a bontó- és végvágás, a tarvágás, az egyéb és az egészségügyi termelés leírása a hivatalos jelentéssel egyezik. A *fekvő fa felkészítése:* a vihar, hóterhelés vagy természetes pusztulás miatt már kidőlt fák feldolgozása, „nem jár álló fák kivágásával” (l. a leképezés 11. pontját).
+
+**SEFAG** – a [fakitermelési oldal](https://sefag.hu/fakitermeles) egy külön tájékoztató oldalra mutat, ahol nyolc mód van leírva (tisztítás, törzskiválasztó és növedékfokozó gyérítés, bontóvágás, végvágás, szálalóvágás, tarvágás, egészségügyi fakitermelés; átnézve: 2026. 12. 09.). A leírások a hivatalos jelentéssel egyeznek, a bontóvágás és a végvágás a fokozatos felújítóvágás két lépése. A haszonvételi módokat (cserje, fekvő gally, fekvő fa) nem magyarázza. A PDF-lista saját kétjegyű számkódokat is közöl (pl. „08 = Szálalóvágás”, „76 = Fekvő fa felkészítése”); ezek nem NÉBIH-kódok, a leképezés a név alapján történik.
+
+**Gyulaj, Ipoly Erdő, KAEG, VADEX** – sem a PDF-listán, sem a közzététel oldalán nincs magyarázat (átnézve: 2026. 12. 09.). A KAEG oldala felsorolja a táblázat oszlopait, a módokat nem magyarázza.
+
 **Importáláskor:** a `mymaps-kml-export.js` a módonkénti magyarázó szövegek ujjlenyomatát is kiírja, és a `data/verteserdo.js`, `data/egererdo.js` `modleirasok` mezőjében tárolt értékkel összevetve jelzi, ha egy magyarázat megváltozott. A Mecsekerdőnél a Power BI „Mit jelent a használati mód?” táblázatát kell kézzel átnézni. A szövegeket nem tárolom a repóban, csak az ujjlenyomatukat.
 
 ## Leképezés: a források elnevezései → hivatalos kód
 
-A térkép (`MODES` az `index.html`-ben) és az adatfájlok (`data/*.js`, a sor 2. eleme) a hivatalos NÉBIH-kódot használják; a megjelenített név külön mező. Kivétel a bizonytalan besorolás (l. alább). A forrásonkénti fordítás az importszkriptekben van: `tools/pdf-table-export.mjs` (presetenként `codes`: BP Erdő, Vérteserdő PDF), `tools/mymaps-kml-export.js` (presetenként `codes`), `tools/powerbi-export.js` (`codes`), `tools/nebih-export.js` (`CODES`, a szövegként megadott listákhoz). A szkriptek a hivatalos kódot és a hivatalos nevet (kis- és nagybetűtől függetlenül) maguktól felismerik, ezért a táblában csak az ettől eltérő elnevezéseket kell felsorolni; minden mást ismeretlenként jeleznek, és a CI ellenőrzése is elbukik rajta. Ha a forrás elnevezése eltér a hivatalos kódtól és névtől, a szkriptek a sor `extra` mezőjébe „Fahasználat a forrás szerint” címkével beírják, így a felugró ablakban is látszik, mit közölt a forrás.
+A térkép (`MODES` az `index.html`-ben) és az adatfájlok (`data/*.js`, a sor 2. eleme) a hivatalos NÉBIH-kódot használják; a megjelenített név külön mező. Kivétel a bizonytalan besorolás (l. alább). A forrásonkénti fordítás az importszkriptekben van: `tools/pdf-table-export.mjs` (presetenként `codes`: BP Erdő, Vérteserdő PDF, Bakonyerdő, Gyulaj, Ipoly Erdő, KAEG, Pilisi Parkerdő, SEFAG, VADEX), `tools/mymaps-kml-export.js` (presetenként `codes`), `tools/powerbi-export.js` (`codes`), `tools/nebih-export.js` (`CODES`, a szövegként megadott listákhoz). A szkriptek a hivatalos kódot és a hivatalos nevet (kis- és nagybetűtől függetlenül) maguktól felismerik, ezért a táblában csak az ettől eltérő elnevezéseket kell felsorolni; minden mást ismeretlenként jeleznek, és a CI ellenőrzése is elbukik rajta. Ha a forrás elnevezése eltér a hivatalos kódtól és névtől, a szkriptek a sor `extra` mezőjébe „Fahasználat a forrás szerint” címkével beírják, így a felugró ablakban is látszik, mit közölt a forrás.
 
 A rendszerben minden NÉBIH fakitermelési és haszonvételi kód szerepel (a kódlista fent), akkor is, ha a jelenlegi adatokban nem fordul elő. A térkép jelmagyarázatában csak az adatokban ténylegesen előforduló módok jelennek meg.
 
@@ -146,12 +161,35 @@ Az „Előfordulás” oszlop a 2026. 12. 09-i import részletszáma (a forrásb
 | Egererdő | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Egészségügyi fakitermelés, Egyéb termelés, Készletgondozó használat, Szálalóvágás, Tarvágás | TI, TKGY, NFGY, EÜ, ET, KGH, SZV, TRV | 6, 28, 24, 4, 1, 1, 6, 9 | a hivatalos nevek; KGH: l. 4. |
 | Egererdő | Fokozatos felújítóvágás – bontóvágás | FVB | 11 | egyértelmű; a saját magyarázatuk (10–30 év, fokozatos megújítás) is ezt erősíti |
 | Egererdő | Fokozatos felújítóvágás – végvágás | FVV | – | feltételezett, a bontóvágás elnevezésének mintájára |
+| Bakonyerdő | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Készletgondozó használat, Szálalóvágás, Tarvágás, Egyéb termelés | TI, TKGY, NFGY, KGH, SZV, TRV, ET | 45, 91, 152, 12, 25, 12, 11 | a hivatalos nevek |
+| Bakonyerdő | Fokozatos felújítóvágás bontása, Fokozatos felújítóvágás végvégása | FVB, FVV | 82, 20 | l. 9. |
+| Bakonyerdő | Egészségügyi termelés | EÜ | 59 | rövidített név, l. 6. |
+| Bakonyerdő | Haszonvétel - Fekvő fa felkészítés | `BIZ-FEKVO` (bizonytalan) | 1 | l. 11. |
+| Gyulaj | NFGY, TKGY, KGH, FVB, FVV, TRV, ET, FFK | ugyanaz | 12, 1, 4, 1, 2, 8, 8, 12 | a NÉBIH-kódok |
+| Ipoly Erdő | törzskiválasztó gyérítés, növedékfokozó gyérítés, készletgondozó használat, szálalóvágás, tarvágás, egyéb termelés | TKGY, NFGY, KGH, SZV, TRV, ET | 69, 118, 21, 28, 30, 4 | a hivatalos nevek |
+| Ipoly Erdő | felújító vágás bontás, felújító vágás végvágás | FVB, FVV | 20, 19 | l. 9. |
+| Ipoly Erdő | egészségügyi termelés | EÜ | 11 | rövidített név, l. 6. |
+| Ipoly Erdő | faanyag felkészítés | FFK | 1 | rövidített név, l. 7. |
+| Ipoly Erdő | vágástértakarítás | VÁT | 32 | l. 10. |
+| KAEG | tisztítás, törzskiválasztó gyérítés, növedékfokozó gyérítés, szálalóvágás, felújító vágás bontó vágása, tarvágás, egyéb termelés | TI, TKGY, NFGY, SZV, FVB, TRV, ET | 20, 25, 19, 4, 1, 8, 11 | a hivatalos nevek |
+| KAEG | szállaló vágás | SZV | 1 | elírás |
+| KAEG | korábbi fakitermelés faanyagának felkészítése | FFK | 1 | l. 7. |
+| KAEG | fekvő fa és gally gyűjtése | `BIZ-FEKVO` (bizonytalan) | 1 | l. 11.; egy további részletnél mellékmódként |
+| Pilisi Parkerdő | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Készletgondozó használat, Szálalóvágás, Felújító vágás bontó vágása, Felújító vágás végvágása, Tarvágás, Egyéb termelés | TI, TKGY, NFGY, KGH, SZV, FVB, FVV, TRV, ET | 51, 77, 74, 107, 4, 15, 2, 27, 53 | a hivatalos nevek |
+| Pilisi Parkerdő | Egészségügyi termelés | EÜ | 37 | rövidített név, l. 6. |
+| Pilisi Parkerdő | Fekvő fa felkészítése | `BIZ-FEKVO` (bizonytalan) | 22 | l. 11.; egy további részletnél mellékmódként |
+| SEFAG | Egészségügyi fakitermelés, Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Tarvágás, Felújító vágás bontó vágása, Felújító vágás végvágása, Szálalóvágás, Egyéb termelés | EÜ, TI, TKGY, NFGY, TRV, FVB, FVV, SZV, ET | 59, 100, 139, 85, 31, 19, 12, 7, 36 | a hivatalos nevek, saját számkóddal (01–08, 11) |
+| SEFAG | Cserje kitermelés, Fekvő gally gyűjtése | CSK, FGÁ | 5, 14 | l. 12. |
+| SEFAG | Fekvő fa felkészítése | `BIZ-FEKVO` (bizonytalan) | 29 | l. 11.; egy további részletnél mellékmódként |
+| VADEX | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Haszonvételi gyérítés, Egyéb termelés | TI, TKGY, NFGY, HGY, ET | 2, 29, 19, 1, 1 | a hivatalos nevek; HGY: l. 13. |
+| VADEX | Egészségügyi termelés | EÜ | 4 | rövidített név, l. 6. |
+| VADEX | Akác tarvágás | TRV | 7 | l. 14. |
 
 Összesen 427 részlet; az átalakítás előtt és után forrásonként azonos a részletszám és a hektárösszeg (BP Erdő 40 / 241,22 ha, Vérteserdő 98 / 849,56 ha, Mecsekerdő 206 / 1254,53 ha, Egererdő 83 / 834,03 ha).
 
 ### Indoklás
 
-1. **„növekedésfokozó” = NFGY.** A Vhr. 46. § (4) és a NÉBIH kódlistája csak a *növedékfokozó gyérítés* nevet ismeri, „növekedésfokozó” gyérítés nincs a jogszabályokban. A BP Erdő listájában más NFGY-jellegű mód nem szerepel, a négy forrás közül csak ők használják ezt a szót. Szinonimaként kezeljük; a térkép a hivatalos nevet mutatja.
+1. **„növekedésfokozó” = NFGY.** A Vhr. 46. § (4) és a NÉBIH kódlistája csak a *növedékfokozó gyérítés* nevet ismeri, „növekedésfokozó” gyérítés nincs a jogszabályokban. A BP Erdő listájában más NFGY-jellegű mód nem szerepel, a források közül csak ők használják ezt a szót (a 2026. 12. 09-én felvett hét forrás is a „növedékfokozó” alakot írja). Szinonimaként kezeljük; a térkép a hivatalos nevet mutatja.
 2. **„bontás” (BP Erdő), `BO` (Vérteserdő) → `BIZ-BONT`, valószínűleg FVB.** „Bontó vágás” néven a NÉBIH kódlistája csak a fokozatos felújítóvágás bontóvágását (FVB) jelöli; a szálalóvágásnak a bejelentésben nincs külön bontó kódja, ott minden lépés SZV. A két BP Erdő-részlet (Lábatlan 19 B, Tardos 8 D) a NÉBIH Erdőtérkép szerint vágásos üzemmódú (`UZEMMOD = VÁG`, lekérdezve: 2026. 11. 24.). Ez nem zárja ki teljesen a szálalóvágást (a Mecsekerdő vágásos üzemmódú részletekben is tervez SZV-t), ezért a térkép bizonytalan besorolásként mutatja. Ha a forrás megadja a hatósági kódot, a sor átírandó. A BP Erdő 2026. 11. 25-i PDF-listájában a két részlet már hivatalos néven szerepel: Lábatlan 19 B „Felújító vágás végvágása” (FVV), Tardos 8 D „Szálalóvágás” (SZV); a térképen a soruk ennek megfelelően frissült. A végvágás a fokozatos felújítóvágás utolsó lépése, így Lábatlan 19 B-nél a korábbi „bontás” valószínűleg FVB volt, Tardos 8 D-nél viszont szálalóvágás. A „bontás” tehát mindkettőt jelenthette, a bizonytalan besorolás indokolt volt. A Vérteserdő egyetlen „Bontóvágás” részlete (Kisbér 34 A, tervezett) a NÉBIH szerint vágásos üzemmódú (lekérdezve: 2026. 12. 09.).
 3. **„szerkezetátalakítás” → `BIZ-SZA`.** A két részlet (Neszmély 22 C és 22 G) a NÉBIH Erdőtérkép szerint erdeifenyves, kultúrerdő, vágásos üzemmódban (lekérdezve: 2026. 11. 24.). Ez összhangban van egy idegenhonos állomány lecserélésével, de a fakitermelés módját (TRV, FVB/FVV vagy ET, l. fent) a nyilvános adatok nem mutatják: a NÉBIH Erdőtérkép nyilvános rétegében tervezett fakitermelés nincs. A Vérteserdő `SZA` kódja egyik importban sem fordult elő (a 2026. 11. 23-i és 24-i KML-ben csak NFGY, TKGY, TI, EÜ, ET és TRV van); a szkriptben csak felkészülésként szerepel. A BP Erdő 2026. 11. 25-i listája a két Neszmély-részletet már „Tarvágás”-ként (TRV) közli, ami ezeknél a TRV-t valószínűsíti; a térképen a soruk frissült. A Vérteserdő 2026. 11. 27-i térképén és PDF-jén sincs szerkezetátalakítás.
 4. **KGH a mai jelentésében.** Mindkét forrás 2026-os adatot közöl, és a 2017. december 29. óta hatályos jelentést használja (a korábbi „szálalás”): a Mecsekerdő mind a 13 KGH-részlete „Örökerdő (szálaló)” üzemmódú, és a nevét is „KGH – Készletgondozó használat (szálalás)” alakban adja; az Egererdő egyetlen KGH-részlete (Cserépváralja 11 A) a NÉBIH szerint `SZÁL` üzemmódú (lekérdezve: 2026. 11. 24.). A régi értelemben vett készletgondozó használat (ma HGY) egyik forrásban sem szerepel. A „KH” és a „szálalás” egyik forrásban sem fordul elő.
@@ -159,6 +197,13 @@ Az „Előfordulás” oszlop a 2026. 12. 09-i import részletszáma (a forrásb
 6. **„Egészségügyi termelés” = EÜ.** A hivatalos név *egészségügyi fakitermelés* (Evt. 71. § (1) g); NÉBIH 2019). A Vérteserdő 2026. 11. 27-től így nevezi a korábban `EÜ` kóddal közölt módot, és a módhoz tartozó magyarázatuk változatlanul „Egészségügyi fakitermelés:” kezdetű; a BP Erdő PDF-listája ugyanezt a rövid alakot használja. Más egészségügyi jellegű mód egyik listában sincs, ezért ugyanannak a módnak a rövidebb neve; a térkép a hivatalos nevet mutatja.
 7. **„Korábbi fakitermelés faanyagának felkészítése” (BP Erdő) = FFK.** A NÉBIH haszonvételi kódja, a *faanyag felkészítése* (FFK) egy korábbi, végrehajtottként már bejelentett fakitermelés során kivágott faanyag felkészítésére szolgál (NÉBIH 2019, 4. o.). A BP Erdő elnevezése ennek a körülírása, ezért egyértelmű. Ez nem újabb fakitermelés: a térkép az „Egyéb” csoportban mutatja.
 8. **KGH a BP Erdőnél.** A 2026. 11. 25-i lista a Mecsekerdőhöz hasonlóan „Készletgondozó használat (szálalás)” néven közli, tehát a 2017 utáni jelentésben (l. 4.). Mindkét részletük (Buják 46 B, 64 B) a NÉBIH szerint `SZÁL` üzemmódú (lekérdezve: 2026. 12. 09.).
+9. **„Fokozatos felújítóvágás bontása / végvégása” (Bakonyerdő), „felújító vágás bontás / végvágás” (Ipoly Erdő) = FVB / FVV.** A fokozatos felújítóvágás az Evt. 71. § (1) d) pontja; a NÉBIH kódlistájában két lépése a „Felújító vágás bontó vágása” (FVB) és a „Felújító vágás végvágása” (FVV). Az elnevezés megnevezi a fokozatos felújítóvágást, ezért egyértelmű, szemben a BP Erdő puszta „bontás”-ával (l. 2.). A „végvégása” elírás.
+10. **„vágástértakarítás” (Ipoly Erdő) = VÁT.** A NÉBIH-kód neve „Erdőfelújítás érdekében végzett vágástakarítás” (Vhr. 43. § (8); NÉBIH 2019). A vágástér-takarítás ugyanennek a köznyelvi alakja, más, hasonló nevű mód a kódlistában nincs.
+11. **„Fekvő fa felkészítése” (Pilisi Parkerdő, SEFAG), „Haszonvétel - Fekvő fa felkészítés” (Bakonyerdő), „fekvő fa és gally gyűjtése” (KAEG) → `BIZ-FEKVO`.** A NÉBIH kódlistájában az FFK egy korábbi, végrehajtottként bejelentett fakitermelés során tőtől elválasztott faanyag felkészítése, az FGÁ a fekvő gally gyűjtése, nyesés (NÉBIH 2019, 4. o.). A Pilisi Parkerdő saját magyarázata szerint viszont vihar, hóterhelés vagy természetes pusztulás miatt kidőlt fák feldolgozásáról van szó, álló fák kivágása nélkül; ez az egészségügyi fakitermelés (EÜ, Evt. 71. § (1) g)) körébe is eshet. A SEFAG számkódja (76) a haszonvételek mellett van, de a PDF ezt sem mondja ki. Amíg a forrás vagy a NÉBIH nem tisztázza, bizonytalan besorolású.
+12. **„Cserje kitermelés”, „Fekvő gally gyűjtése” (SEFAG) = CSK, FGÁ.** A NÉBIH-nevek („Cserje kitermelése”, „Fekvő gally gyűjtése, elhalt, száraz ág nyesése, törzsnyesés”) rövidebb alakja; a SEFAG a cserjekitermelést „Haszonvétel”-ként is jelöli.
+13. **HGY a VADEX-nél.** A hivatalos név, 2026-os adat, tehát a 2017. december 29. óta hatályos jelentésben (Vhr. 46. § (5)), l. 4.
+14. **„Akác tarvágás” (VADEX) = TRV.** Tarvágás akácos állományban; a fafaj megnevezése a fakitermelés módját nem változtatja meg.
+15. **Több fahasználati móddal szereplő részletek.** Néhány forrás (KAEG, Ipoly Erdő, Bakonyerdő, Pilisi Parkerdő, SEFAG) egy erdőrészletet több sorban, több fahasználati móddal is közöl. A térképen részletenként egy sor van: a fő mód a fokozottabb fakitermelés (TRV, FVV, FVB, SZV, a bizonytalan véghasználatok, EÜ, KGH, NFGY, TKGY, TI, HGY, ET, VÁT, haszonvételek, `BIZ-FEKVO` sorrendben), azonos módnál a nagyobb érintett területű sor. A többi mód a felugró ablak „Megjegyzés” mezőjében szerepel: „A forrás több fahasználati módot jelöl meg erre az erdőrészletre. A többi: …”. Az azonos móddal ismétlődő sorok egy sorba vonódnak (`tools/pdf-table-export.mjs`, `tobbMod`).
 
 ## Csoportosítás és színek
 
@@ -174,7 +219,7 @@ Döntések (#11), a térképen így jelennek meg a módok (`GROUPS` és `MODES` 
 | Az idős erdő fokozatosan eltűnik | SZV, FVB | egy ideig idős fák, alattuk fiatal erdő |
 | Az idős erdő eltűnik | FVV, TRV | fiatalos vagy beerdősítendő vágásterület |
 | Egyéb | EÜ, ET, VÁT, haszonvételi módok (ÁP, BEFÁP, FFK, FGÁ, CSK, TK) | esetenként változó, ezért nincs erősség szerinti sorrend |
-| Bizonytalan besorolás | BIZ-BONT, BIZ-SZA, és minden ismeretlen kód | a forrásból nem állapítható meg |
+| Bizonytalan besorolás | BIZ-BONT, BIZ-SZA, BIZ-FEKVO, és minden ismeretlen kód | a forrásból nem állapítható meg |
 
 A csoporton belüli sorrend a térkép saját, közelítő sorrendje, nem jogszabályi rangsor. Az első csoportban nagyjából a kivett fák mérete szerint halad (fiatal → idős állomány), a haszonvételi gyérítés a legkisebb erélyű (legfeljebb 5% záródáscsökkenés). A második csoportban a szálalóvágás az elnyújtottabb (30 évnél hosszabb), a bontóvágás legfeljebb 30 év. A harmadikban a végvágás az utolsó lépés, a tarvágás egyszerre termeli ki az egész állományt.
 
@@ -203,6 +248,7 @@ A színminta újragenerálása: `python3 tools/szinminta.py index.html docs/img/
 | NFGY | `#2171b5` | TRV | `#67000d` | haszonvételi módok | `#bcbddc` |
 | KGH | `#08306b` | BIZ-BONT | `#fff2a8`, körvonal `#b8a040` | ismeretlen kód | `#969696` |
 | | | BIZ-SZA | `#ffe14d`, körvonal `#9c7f00` | | |
+| | | BIZ-FEKVO | `#a88a00`, körvonal `#5c4b00` | | |
 
 **Szűrők.** A jelmagyarázat csoportonként összecsukható; a csoport neve előtti jelölőnégyzet a csoport összes módját ki- vagy bekapcsolja, és részlegesen bekapcsolt állapotot is mutat. Csoportonként és módonként is látszik a részletszám és a terület. Csak az adatokban előforduló csoportok és módok jelennek meg.
 
@@ -215,3 +261,4 @@ A színminta újragenerálása: `python3 tools/szinminta.py index.html docs/img/
 - „Szerkezetátalakítás” és „bontás” (BP Erdő): írásos megerősítés kell a forrástól (#20).
 - HF és FELK (Mecsekerdő): a jelentésük a nyilvános felületen nem látszik; a Mecsekerdőtől kérdezhető meg, vagy a Power BI-modell `D_Hmod` táblájából olvasható ki (#20).
 - Vérteserdő `BO`: a honlapjuk alapján sem dönthető el, hogy FVB vagy SZV; csak akkor kell tisztázni, ha előfordul.
+- „Fekvő fa felkészítése” (Pilisi Parkerdő, SEFAG, Bakonyerdő), „fekvő fa és gally gyűjtése” (KAEG): FFK, FGÁ vagy EÜ? A forrásoktól vagy a NÉBIH-től kérdezhető meg, milyen kóddal jelentik (#34).

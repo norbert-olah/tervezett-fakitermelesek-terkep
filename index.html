@@ -224,6 +224,13 @@ header p{margin:0;font-size:13.5px;color:#cfe0d4}
 <script src="data/verteserdo.js"></script>
 <script src="data/mecsekerdo.js"></script>
 <script src="data/egererdo.js"></script>
+<script src="data/bakonyerdo.js"></script>
+<script src="data/gyulaj.js"></script>
+<script src="data/ipolyerdo.js"></script>
+<script src="data/kaeg.js"></script>
+<script src="data/pilisi-parkerdo.js"></script>
+<script src="data/sefag.js"></script>
+<script src="data/vadex.js"></script>
 <script>
 {
 // Csoportok a beavatkozás erőssége, az erdő állapotának változása szerint (nem a jogszabályi kategóriák szerint);
@@ -261,6 +268,7 @@ const MODES = [
  {k:'CSK', g:'egy', n:'cserje kitermelése', c:'#bcbddc', d:'Cserje kitermelése. Haszonvételi mód.', j:[['NÉBIH19','4. o.']]},
  {k:'TK', g:'egy', n:'tuskó termelése', c:'#bcbddc', d:'Tuskó kitermelése. Haszonvételi mód.', j:[['NÉBIH19','4. o.']]},
  {k:'BIZ-BONT', g:'biz', n:'bontás (bontóvágás vagy szálalóvágás)', c:'#fff2a8', lc:'#b8a040', d:'A forrás csak „bontás”-t ír. A hatósági kódlistában „bontó vágás” néven a fokozatos felújítóvágás bontóvágása (FVB) szerepel, ezért valószínűleg az; a szálalóvágás (SZV) is kezdődhet bontóvágással. Mindkettő véghasználat: az idős állományt megritkítják, hogy alatta az újulat megtelepedjen, és erdőfelújítási kötelezettség keletkezik.', j:[['Evt','71','(1) d), e)'],['NÉBIH19']]},
+ {k:'BIZ-FEKVO', g:'biz', n:'fekvő fa felkészítése', c:'#a88a00', lc:'#5c4b00', d:'A forrás „fekvő fa felkészítése” (illetve „fekvő fa és gally gyűjtése”) néven közli: már kidőlt fák faanyagának feldolgozása, álló fák kivágása nélkül. A hatósági kódlistában ez lehet faanyag felkészítése (FFK, ha egy korábbi, bejelentett fakitermelés faanyagáról van szó), fekvő gally gyűjtése (FGÁ) vagy egészségügyi fakitermelés (EÜ); a forrás nem adja meg, melyik.', j:[['NÉBIH19','4. o.'],['Evt','71','(1) g)']]},
  {k:'BIZ-SZA', g:'biz', n:'szerkezetátalakítás', c:'#ffe14d', lc:'#9c7f00', d:'Nem hatósági fakitermelési kód. Az erdőszerkezet-átalakítás az erdőtörvény szerint olyan tevékenység, amely a meglévő erdő természetességi állapotán változtat, például idegenhonos faállományt őshonosra cserél. A forrás nem közli, milyen fakitermelési móddal (pl. tarvágással, fokozatos felújítóvágással vagy egyéb termelésként) történik.', j:[['Evt','55']]}
 ];
 const modeOf = k => MODES.find(m => m.k === k) || {k, g:'biz', n:`ismeretlen mód (${k})`, c:'#969696', d:'Ez a mód nem szerepel a térkép kódlistájában.'};

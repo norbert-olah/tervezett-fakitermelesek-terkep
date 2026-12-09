@@ -14,6 +14,13 @@ Háttér: a Telex 2026. 11. 23-i cikke szerint minden erdőgazdaság másképp (
 | Vérteserdő Zrt. | [Aktuális tevékenységeink](https://verteserdo.hu/aktualis-tevekenysegeink/) | Google Saját térkép (KML: folyamatban lévő munkák, várható befejezéssel) és PDF-táblázat (a még el nem kezdett, tervezett munkák is) | 172 (+38 lekerült) |
 | Mecsekerdő Zrt. | [Erdőkezelésünk](https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/) | Nyilvános Power BI-jelentés (ütemezett hónapok, részlethatárok WKT-ként) | 126 (+82 lekerült) |
 | Egererdő Zrt. | [Fahasználatok helyei](https://www.google.com/maps/d/viewer?mid=1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao) | Google Saját térkép (KML, csak pontok), érintett terület és fatömeg | 90 (+13 lekerült) |
+| Bakonyerdő Zrt. | [2026 évi visszalévő fakitermelések közzététele](https://bakonyerdo.hu/node/1124) | PDF-táblázat (erdőrészlet, érintett és redukált terület, fahasználat, védettség, Natura 2000, megjegyzés), a módok saját értelmezésével | 510 |
+| Gyulaj Erdészeti és Vadászati Zrt. | [2026. évi folyamatban lévő és tervezett fakitermelések](https://gyulajzrt.hu/gyulaj_erdeszeti_es_vadaszati_zrt_2026_evi_folyamatban_levo_es_tervezett_fakitermelesei) | PDF-táblázat (erdőrészlet, érintett terület, NÉBIH-kód, védettség, Natura 2000) | 48 |
+| Ipoly Erdő Zrt. | [Fakitermelés, fatermékek](https://www.ipolyerdo.hu/fatermekek) | PDF-táblázat (erdészet, erdőrészlet, érintett terület, fahasználat, védettség, Natura 2000) | 353 |
+| Kisalföldi Erdőgazdaság Zrt. | [Fakitermelési tervek 2026](https://www.kaeg.hu/page219.html) | PDF-táblázat, kéthetente frissül (erdőrészlet, érintett terület, fahasználat, védettség, Natura 2000, faállománytípus) | 91 |
+| Pilisi Parkerdő Zrt. | [Erdészeti beavatkozások](https://parkerdo.hu/erdeszeti-beavatkozasok/) | PDF-táblázat (erdőrészlet, érintett terület, fahasználat, védettség, Natura 2000), a módok leírásával | 469 |
+| SEFAG Erdészeti és Faipari Zrt. | [Fakitermelés](https://sefag.hu/fakitermeles) | PDF-táblázat (erdőrészlet-azonosító, fahasználat saját számkóddal, Natura 2000, védettség, érintett terület) | 536 |
+| VADEX Mezőföldi Erdő- és Vadgazdálkodási Zrt. | [Tájékoztatás a 2026. évi fakitermelési munkákról](https://vadex.hu/hireink/2026/780-tajekoztatas-a-2026-evi-fakitermelesi-munkakrol) | PDF-táblázat (erdőrészlet, érintett terület, fahasználat, védettség, Natura 2000) | 63 |
 
 A „lekerült” részletek egy korábbi importban még szerepeltek, a forrás legutóbbi változatában már nem. A térképen a legutóbb közzétett adataikkal, halványítva és jelölve maradnak, mert a munka elkészülhetett, de el is maradhatott. A szűrők között elrejthetők. A frissítéskor az erdőrészletet a neve azonosítja: ha továbbra is szerepel a forrásban, a friss adat váltja fel a régit, így nem lesz duplikáció (`tools/merge-rows.mjs`).
 
@@ -31,10 +38,17 @@ Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<for
 | 2026-12-09 | Vérteserdő Zrt. | 2026-11-27 | 172 (+38 lekerült) | a KML mezői megváltoztak (a fahasználat név, nem kód); a honlap PDF-jéből a 77 még el nem kezdett („Terv”) részlet is felkerült; 112 új, 60 frissült |
 | 2026-12-09 | Mecsekerdő Zrt. | 2026-12-08 | 126 (+82 lekerült) | változatlan formátum; a novemberi ütemezés lejárt, most minden részlet decemberre van ütemezve; 2 új, 66 frissült, 58 változatlan |
 | 2026-12-09 | Egererdő Zrt. | – | 90 (+13 lekerült) | változatlan formátum (4 új részlet „Recsk 8/F” alakú névvel); 20 új, 7 frissült, 63 változatlan |
+| 2026-12-09 | Bakonyerdő Zrt. | 2026-11-25 | 510 | első import (PDF, `pdf-table-export.mjs`) |
+| 2026-12-09 | Gyulaj Erdészeti és Vadászati Zrt. | 2026-11-25 | 48 | első import (PDF) |
+| 2026-12-09 | Ipoly Erdő Zrt. | 2026-11-25 | 353 | első import (PDF) |
+| 2026-12-09 | Kisalföldi Erdőgazdaság Zrt. | 2026-12-04 | 91 | első import (PDF, a 2026. évi 48. hét adatai) |
+| 2026-12-09 | Pilisi Parkerdő Zrt. | 2026-11-25 | 469 | első import (PDF; 1 részlet a NÉBIH-ben nem található) |
+| 2026-12-09 | SEFAG Erdészeti és Faipari Zrt. | 2026-11-25 | 536 | első import (PDF, 2026. november 25-i állapot) |
+| 2026-12-09 | VADEX Mezőföldi Erdő- és Vadgazdálkodási Zrt. | 2026-11-25 | 63 | első import (PDF) |
 
-A részlethatárokat, a területet, a védettséget, a Natura 2000-es státuszt és a rendeltetést a [NÉBIH Erdőtérkép](https://erdoterkep.nebih.gov.hu/) nyilvános GeoServer WFS-éből (`nebih:KUL_RESZLET_VW`) kértem le, mindig az importálás napján. A Vérteserdő folyamatban lévő munkáinál a saját KML-jük, a Mecsekerdőnél a Power BI-modelljük geometriája szerepel. A BP Erdőnél, az Egererdőnél (amelynek térképén csak pontok vannak) és a Vérteserdő tervezett (PDF-ből származó) részleteinél a NÉBIH részlethatára.
+A részlethatárokat, a területet, a védettséget, a Natura 2000-es státuszt és a rendeltetést a [NÉBIH Erdőtérkép](https://erdoterkep.nebih.gov.hu/) nyilvános GeoServer WFS-éből (`nebih:KUL_RESZLET_VW`) kértem le, mindig az importálás napján. A Vérteserdő folyamatban lévő munkáinál a saját KML-jük, a Mecsekerdőnél a Power BI-modelljük geometriája szerepel. A BP Erdőnél, az Egererdőnél (amelynek térképén csak pontok vannak), a Vérteserdő tervezett (PDF-ből származó) részleteinél és a 2026. 12. 09-én felvett hét PDF-forrásnál a NÉBIH részlethatára.
 
-A forrásspecifikus, a NÉBIH-ben nem szereplő adatok (erdészet, ütemezett hónapok, terv állapota, státusz, üzemmód, érintett terület, fatömeg) a sor 12. elemében vannak, és a felugró ablakban jelennek meg.
+A forrásspecifikus, a NÉBIH-ben nem szereplő adatok (erdészet, ütemezett hónapok, terv állapota, státusz, üzemmód, érintett és redukált terület, fatömeg, faállománytípus, helyi védettség, megjegyzés) a sor 12. elemében vannak, és a felugró ablakban jelennek meg.
 
 Ismert eltérések (a 2026. 12. 09-i import szerint; a lekerült részletekre a korábbi megállapítások érvényesek):
 - BP Erdő: a forrás védettsége („VÉDETT / NEM VÉDETT”) és Natura 2000-es státusza mind a 218 részletnél egyezik a NÉBIH-hel. A közölt részletterület 4 részletnél eltér: „Süttő 24 A” 3,54 ha (NÉBIH: 35,45 ha) és „Süttő 12 C” 21,47 ha (NÉBIH: 21,74 ha), valószínűleg számjegycsere; „Rétság 45 A” 1,99 ha (NÉBIH: 0,74 ha) és „Rétság 45 D 1” 1,99 ha (NÉBIH: 1,92 ha). A térkép a NÉBIH területét mutatja.
@@ -49,6 +63,16 @@ Ismert eltérések (a 2026. 12. 09-i import szerint; a lekerült részletekre a 
 - Egererdő: az érintett terület 3 részletnél nagyobb, mint a részlet NÉBIH-területe: „Nagyvisnyó 14 C” 12,69 ha (NÉBIH: 5,11 ha; a pont a részleten belül van), „Arló 42 G” 10 ha (NÉBIH: 9,42 ha) és „Szentdomonkos 8 B” 16,26 ha (NÉBIH: 16,25 ha). Az utóbbi kettő valószínűleg kerekítés.
 - Egererdő: „Nagyvisnyó 48 C 1” a NÉBIH-ben „48/C 1”, a lekerült „Gyöngyöspata 19 B2” „19/B 2” alakban szerepel. Az alrészleteket a `nebih-export.js` így keresi. Négy új részlet nevét „Recsk 8/F” alakban közlik; a `mymaps-kml-export.js` ezeket „Recsk 8 F” alakra hozza.
 - Egererdő: a fatömeg 25 részletnél (Pétervásárai és Egri Erdészet) nettó, 65-nél bruttó köbméterben van megadva.
+- Helyi védettség: a NÉBIH Erdőtérkép nyilvános rétegében nincs külön kategóriája, a helyi védett részletek ott „Védett természeti terület”-ként szerepelnek. A forrás „helyi védett” értéke a felugró ablakban látszik (Ipoly Erdő 9, Bakonyerdő 3, KAEG 5 részlet). Kivétel: „Alsópetény 13 D” (Ipoly Erdő) a NÉBIH szerint nem védett.
+- Több fahasználati mód egy részleten: a KAEG (Halászi 8 F, Dunasziget 20 C), az Ipoly Erdő (Varsány 11 F, Felsőtold 3 A), a Bakonyerdő (Kup 19 B), a Pilisi Parkerdő (Bajna 21 A, Kerepes 10 G) és a SEFAG (Nagyatád 11 A) egy részletre több módot is közöl. A térkép a fokozottabb fakitermelést mutatja, a többi mód a felugró ablak megjegyzésében szerepel (l. a [fogalomtár](docs/fahasznalati-modok.md) leképezésének 15. pontját).
+- Bakonyerdő: a forrás védettsége és Natura 2000-es státusza (a helyi védettség kivételével) mind az 510 részletnél egyezik a NÉBIH-hel. A közölt részletterület 11 részletnél eltér, kiugró: „Balatonszőlős 11 B” 16,81 ha (NÉBIH: 15,47 ha), „Veszprémfajsz 2 C” 16,87 ha (NÉBIH: 15,77 ha).
+- Gyulaj: a forrás védettsége, Natura 2000-es státusza és részletterülete mind a 48 részletnél egyezik a NÉBIH-hel.
+- Ipoly Erdő: néhány településnév rövidítve vagy elírva szerepel; a `pdf-table-export.mjs` a NÉBIH-ben használt alakra hozza („S.tarján-Zagyvaróna” → Salgótarján-Zagyvaróna, „Bt-Kisterenye” → Bátonyterenye-Kisterenye, „Szanada” → Szanda, „Diójenő” → Diósjenő, „Perócsény” → Perőcsény, „Vizsás” → Vizslás). A részletterület ezeknél egyezik.
+- Ipoly Erdő: a Natura 2000-es státusz 2 részletnél eltér: „Mátraszőlős 7 C” a forrás szerint nem, a NÉBIH szerint része a hálózatnak; „Kisnémedi 18 E” fordítva. A közölt részletterület 8 részletnél eltér, kiugró: „Nagymaros 58 A” 9,93 ha (NÉBIH: 1,95 ha), „Kishartyán 1 A” 11,62 ha (NÉBIH: 6,21 ha), „Hont 4 D” 4,79 ha (NÉBIH: 9,89 ha), „Salgótarján-Zagyvaróna 437 J” 3,45 ha (NÉBIH: 1,73 ha), „Bernecebaráti 36 B” 3,72 ha (NÉBIH: 5,40 ha). A térkép a NÉBIH területét mutatja.
+- KAEG: a forrás védettsége és Natura 2000-es státusza (a helyi védettség kivételével) mind a 91 részletnél egyezik a NÉBIH-hel; a részletterület 4 részletnél tér el, legfeljebb 0,3 ha-ral. A fájl neve 49. hetet jelöl, a tartalma a 48. hét adatai szerint készült.
+- Pilisi Parkerdő: „Veresegyház 6 C” és „6 E” a NÉBIH-ben már alrészletekre bomlott; a forrás érintett területe (12,57 és 8,37 ha) pontosan a „6 C 2” és a „6 E 2” részleté, ezért ezek szerepelnek. „Majosháza 2 A” (2,08 ha) a NÉBIH-ben nincs (csak a 2/A 2–5 alrészletek), ezért nem került fel. A többi 467 részletnél a védettség, a Natura 2000-es státusz és a részletterület egyezik a NÉBIH-hel.
+- SEFAG: a forrás védettsége és Natura 2000-es státusza mind az 536 részletnél egyezik a NÉBIH-hel. A közölt részletterület 13 részletnél eltér, kiugró: „Szenyér 7 D” 1,58 ha (NÉBIH: 2,46 ha); 5 részletnél a forrásban üres a terület. A PDF-ben a hosszú nevek részletjele a következő sorba tör, ezeket a szkript a SEFAG saját erdőrészlet-azonosítójával ellenőrzi.
+- VADEX: a forrás védettsége és Natura 2000-es státusza mind a 63 részletnél egyezik a NÉBIH-hel; a részletterület 5 részletnél eltér, kiugró: „Mór 32 C” 3,65 ha (NÉBIH: 4,02 ha).
 
 ## Használat
 
@@ -71,10 +95,17 @@ data/bp-erdo.js            BP Erdő adatai
 data/verteserdo.js         Vérteserdő adatai
 data/mecsekerdo.js         Mecsekerdő adatai
 data/egererdo.js           Egererdő adatai
+data/bakonyerdo.js         Bakonyerdő adatai
+data/gyulaj.js             Gyulaj Zrt. adatai
+data/ipolyerdo.js          Ipoly Erdő adatai
+data/kaeg.js               KAEG adatai
+data/pilisi-parkerdo.js    Pilisi Parkerdő adatai
+data/sefag.js              SEFAG adatai
+data/vadex.js              VADEX adatai
 tools/nebih-export.js      konzolscript: erdőrészlet-lista → adatsorok a NÉBIH-ből
 tools/mymaps-kml-export.js konzolscript: Google My Maps → adatsorok (poligonnál geometriával; presetek: Vérteserdő, Egererdő)
 tools/powerbi-export.js    konzolscript: Mecsekerdő Power BI-jelentés → adatsorok (geometriával)
-tools/pdf-table-export.mjs Node-szkript: PDF-táblázat → adatsorok (presetek: BP Erdő, Vérteserdő tervezett munkái)
+tools/pdf-table-export.mjs Node-szkript: PDF-táblázat → adatsorok (presetek: BP Erdő, Vérteserdő tervezett munkái, Bakonyerdő, Gyulaj, Ipoly Erdő, KAEG, Pilisi Parkerdő, SEFAG, VADEX)
 tools/merge-rows.mjs       Node-szkript: frissítéskor a friss sorok összefésülése az adatfájllal (lekerült részletek jelölése)
 tools/change-report.mjs    Node-szkript: a korábban is szereplő részletek változásai és a lekerültek, két git-változat között
 docs/frissitesek/          frissítésenként a részletes változáslista
@@ -96,7 +127,7 @@ Egy adatsor: `[erdőrészlet, fahasználati mód, várható befejezés, körzet,
 A NÉBIH WFS-e más oldalról nem hívható (nincs CORS), ezért a lekérés az Erdőtérkép oldalán, a böngésző konzoljában fut:
 
 1. **Csak erdőrészlet-lista van, szövegként:** nyisd meg az https://erdoterkep.nebih.gov.hu/ oldalt, töltsd ki a `tools/nebih-export.js` `INPUT`-ját, és futtasd a konzolban.
-2. **PDF-táblázat van** (BP Erdő; a Vérteserdő tervezett munkái): töltsd le a PDF-et (a link a `data/<forrás>.js` `pdf` mezőjében van), és futtasd: `node tools/pdf-table-export.mjs bp-erdo letoltott.pdf sorok.json` (illetve `verteserdo`). Az Xpdf 4-es `pdftotext` kell hozzá, l. a szkript elején. A kimenetet add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a szkript nem tud értelmezni egy sort, vagy ismeretlen módot talál, hibával leáll: ilyenkor a forrás formátuma változott, és a presetet kell igazítani.
+2. **PDF-táblázat van** (BP Erdő, Bakonyerdő, Gyulaj, Ipoly Erdő, KAEG, Pilisi Parkerdő, SEFAG, VADEX; a Vérteserdő tervezett munkái): töltsd le a PDF-et (a link a `data/<forrás>.js` `pdf` mezőjében van), és futtasd: `node tools/pdf-table-export.mjs bp-erdo letoltott.pdf sorok.json` (a preset neve a `data/<forrás>.js` `id`-je, pl. `verteserdo`, `pilisi-parkerdo`). A szkript a táblázaton kívüli szövegeket (lábjegyzet, magyarázat) a végén kiírja, ezeket érdemes átolvasni; a `--nyers nyers.json` kapcsolóval a forrás védettségi, Natura 2000- és területadatai is kimenthetők az összevetéshez. Az Xpdf 4-es `pdftotext` kell hozzá, l. a szkript elején. A kimenetet add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a szkript nem tud értelmezni egy sort, vagy ismeretlen módot talál, hibával leáll: ilyenkor a forrás formátuma változott, és a presetet kell igazítani.
 3. **Saját térkép van (Google My Maps):** a térkép oldalán futtasd a `tools/mymaps-kml-export.js`-t (a `CONFIG` sorban válaszd ki a presetet: `PRESETS.verteserdo` vagy `PRESETS.egererdo`), a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben, és futtasd az Erdőtérkép oldalán. Ha a térképen csak pontok vannak (Egererdő), a részlethatárt a NÉBIH adja. Ha a szkript minden sornál ismeretlen módot (`null`) jelez, a térkép mezőnevei változtak: a presetben kell átírni őket.
 4. **Mecsekerdő (Power BI):** nyisd meg a jelentést (a link a `tools/powerbi-export.js` `CONFIG.url`-jében és a `data/mecsekerdo.js` `powerbi` mezőjében van), futtasd a konzolban a `powerbi-export.js`-t, majd a kimenetét add meg `ROWS`-ként a `nebih-export.js`-ben. A konzol kiírja a modell utolsó frissítésének idejét is (ez a `kozzetett`).
 5. **Új forrásnál** a vágólapra került sorokat tedd egy `data/<forras>.js` fájlba (a meglévők mintájára, `ERDO.add({...})`), és vegyél fel hozzá egy `<script src="data/<forras>.js">` sort az `index.html`-be. **Frissítésnél** mentsd a `nebih-export.js` kimenetét egy fájlba (a Vérteserdőnél kettőbe: térkép és PDF), és fésüld össze a meglévő adatokkal: `node tools/merge-rows.mjs data/<forrás>.js ÉÉÉÉ-HH-NN friss.txt [friss2.txt]`. A szkript a forrásban továbbra is szereplő részletek sorát a friss sorra cseréli, az újakat hozzáadja, a forrásból lekerülteket pedig „Lekerült a forrásból” jelöléssel megtartja, majd kiírja, mi változott.
