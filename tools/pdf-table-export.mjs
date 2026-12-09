@@ -32,6 +32,7 @@ const VEDETT = String.raw`(?:[Nn]em|[Hh]elyi|[Ff]okozottan)?\s*[Vv]édett`;   //
 const ha = v => Number(v.replace(',', '.')).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ha';
 const szam = v => v == null ? null : Number(v.replace(',', '.'));
 const erintett = r => r.erintett ? { 'Érintett terület (forrás)': ha(r.erintett) } : null;
+const helyi = r => /^helyi/i.test(r.vedett || '') ? { 'Védettség (forrás)': 'helyi védett' } : null;
 
 // Preset mezői:
 //  sor        egy adatsor mintája; a nevesített csoportok: nev (vagy kozseg + tag + reszlet), mod, terulet, erintett,
@@ -40,7 +41,7 @@ const erintett = r => r.erintett ? { 'Érintett terület (forrás)': ha(r.erinte
 //  fejlec     kihagyandó sorok (a fejléc ismétlődő részei, ha tizedes szám van bennük, vagy ha zavarnák a folytatást)
 //  folytatas  a mező neve, amelyhez a behúzott folytatósor (többsoros cella) hozzáfűzendő
 //  nevFolytatas  ha egy sor neve csonka (a részletjel a következő sorba tört), az ilyen mintájú sort hozzáfűzi
-//  javit      a forrás elírásai, rövidítései → a NÉBIH-ben használt alak (a név elején, pl. településnév)
+//  javit      a forrás elírásai, rövidítései → a NÉBIH-ben használt alak (a név eleje, pl. településnév, vagy a teljes név)
 //  codes      a forrás saját elnevezése → hivatalos kód (a hivatalos kódot és nevet nem kell felsorolni)
 //  szuro      csak ezek a sorok kellenek
 //  tobbMod    egy részlet több sorban, több fahasználati móddal is szerepelhet; a szkript egy sorba vonja (l. osszevon)
@@ -80,7 +81,7 @@ const PRESETS = {
     ellenoriz: r => r.megjegyzes && r.megjegyzes !== 'Gyűjtés' ? `ismeretlen megjegyzés: „${r.megjegyzes}”` : null,
     // a PDF eleji értelmezés szerint: a redukált terület „az erdőrészletben kivágott fák által elfoglalt terület”,
     // a „Gyűjtés” megjegyzés pedig azt jelenti, hogy a korábbi fakitermelés után már csak lakossági fagyűjtés folyik
-    extra: r => ({ ...erintett(r), ...(r.redukalt ? { 'Redukált terület (forrás)': ha(r.redukalt) } : {}),
+    extra: r => ({ ...erintett(r), ...helyi(r), ...(r.redukalt ? { 'Redukált terület (forrás)': ha(r.redukalt) } : {}),
                    ...(r.megjegyzes === 'Gyűjtés' ? { 'Megjegyzés (forrás)': 'Gyűjtés: a korábbi fakitermelés után már csak lakossági fagyűjtés' } : {}) })
   },
   gyulaj: {
@@ -99,7 +100,7 @@ const PRESETS = {
     codes: { 'egészségügyi termelés': 'EÜ', 'felújító vágás bontás': 'FVB', 'felújító vágás végvágás': 'FVV',
              'faanyag felkészítés': 'FFK', 'vágástértakarítás': 'VÁT' },
     tobbMod: true,
-    extra: r => ({ 'Erdészet': r.erdeszet, ...erintett(r) })
+    extra: r => ({ 'Erdészet': r.erdeszet, ...erintett(r), ...helyi(r) })
   },
   kaeg: {
     // Község | Tag | Részlet | Erdőrészlet teljes területe | Érintett terület | Fakitermelés módja | Védettségi kategória |
@@ -108,11 +109,12 @@ const PRESETS = {
     codes: { 'egészségügyi termelés': 'EÜ', 'szállaló vágás': 'SZV', 'korábbi fakitermelés faanyagának felkészítése': 'FFK',
              'fekvő fa és gally gyűjtése': 'BIZ-FEKVO' },
     tobbMod: true,
-    extra: r => ({ ...erintett(r), 'Faállománytípus (forrás)': r.allomany })
+    extra: r => ({ ...erintett(r), ...helyi(r), 'Faállománytípus (forrás)': r.allomany })
   },
   parkerdo: {
     // Község, tag, részlet | Erdőrészlet teljes területe (ha) | Érintett terület (ha) | Fakitermelés módja | Védettségi kategória | NATURA 2000
     sor: new RegExp(String.raw`^(?<nev>${NEV})\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>IGEN|NEM)$`),
+    javit: { 'Veresegyház 6 C': 'Veresegyház 6 C 2', 'Veresegyház 6 E': 'Veresegyház 6 E 2' },
     codes: { 'Egészségügyi termelés': 'EÜ', 'Fekvő fa felkészítése': 'BIZ-FEKVO' },
     tobbMod: true,
     extra: erintett
@@ -160,16 +162,17 @@ const sourceName = (v, code) => { if (!v) return null; const s = v.trim().replac
   return s.toUpperCase() === code || (OFFICIAL[code] || '').toLowerCase() === s.toLowerCase() ? null : s; };
 const withSource = (x, v, code) => { const s = sourceName(v, code); return s ? { 'Fahasználat a forrás szerint': s, ...(x || {}) } : x; };
 
-// Ha egy részlet több fahasználati móddal is szerepel, a térképen egy sora lesz. A fő mód: előbb a véghasználat, aztán a
-// többi fakitermelési mód, végül a haszonvételek (és a fekvő fa feldolgozása); azon belül a nagyobb érintett terület.
-// A többi mód a „További fahasználat (forrás)” mezőbe kerül.
-const SULY = c => ['TRV', 'FVV', 'FVB', 'SZV', 'BIZ-BONT', 'BIZ-SZA'].includes(c) ? 0
-  : ['FFK', 'FGÁ', 'CSK', 'TK', 'ÁP', 'BEFÁP', 'BIZ-FEKVO'].includes(c) ? 2 : 1;
+// Ha egy részlet több fahasználati móddal is szerepel, a térképen egy sora lesz: a fő mód a fokozottabb fakitermelés,
+// erősebbtől a gyengébbig (az EÜ a véghasználatok után, a nevelővágások előtt), azonos módnál a nagyobb
+// érintett terület. A többi mód a „Megjegyzés” mezőbe kerül.
+const ERŐSSÉG = ['TRV', 'FVV', 'FVB', 'SZV', 'BIZ-SZA', 'BIZ-BONT', 'EÜ', 'KGH', 'NFGY', 'TKGY', 'TI', 'HGY',
+  'ET', 'VÁT', 'FFK', 'FGÁ', 'CSK', 'TK', 'BEFÁP', 'ÁP', 'BIZ-FEKVO'];
+const modNev = r => OFFICIAL[r.haszn] || r.mod;
 const osszevon = csoport => {
-  const s = [...csoport].sort((a, b) => SULY(a.haszn) - SULY(b.haszn) || (szam(b.erintett) ?? 0) - (szam(a.erintett) ?? 0));
-  const fo = s[0], tobbi = s.slice(1).filter(r => r.haszn !== fo.haszn || r.mod !== fo.mod);
-  if (tobbi.length) fo.x = { ...(fo.x || {}), 'További fahasználat (forrás)':
-    tobbi.map(r => r.mod + (r.erintett ? ` (${ha(r.erintett)})` : '')).join('; ') };
+  const s = [...csoport].sort((a, b) => ERŐSSÉG.indexOf(a.haszn) - ERŐSSÉG.indexOf(b.haszn) || (szam(b.erintett) ?? 0) - (szam(a.erintett) ?? 0));
+  const fo = s[0], tobbi = s.filter(r => r.haszn !== fo.haszn).filter((r, i, a) => a.findIndex(q => q.haszn === r.haszn) === i);
+  if (tobbi.length) fo.x = { ...(fo.x || {}), 'Megjegyzés': 'A forrás több fahasználati módot jelöl meg erre az erdőrészletre. A többi: ' +
+    tobbi.map(r => modNev(r) + (r.erintett ? ` (${ha(r.erintett)})` : '')).join('; ') };
   return fo;
 };
 
@@ -187,7 +190,7 @@ if (/\.pdf$/i.test(input)) {
   catch (e) { console.error(`A pdftotext futtatása nem sikerült (${e.message.split('\n')[0]}). Xpdf 4-es pdftotext kell a PATH-on, l. a fájl elején.`); process.exit(2); }
 } else text = readFileSync(input, 'utf8');
 
-const javit = n => { for (const [k, v] of Object.entries(P.javit || {})) if (n.startsWith(k + ' ')) return v + n.slice(k.length); return n; };
+const javit = n => { for (const [k, v] of Object.entries(P.javit || {})) if (n === k || n.startsWith(k + ' ')) return v + n.slice(k.length); return n; };
 // „22/B” → „22 B”, „82C” → „82 C”, „C2” → „C 2”
 const nevNorm = n => javit(n.replace(/\s+/g, ' ').trim())
   .replace(/(\d+) ?\/? ?([A-ZÁÉÍÓÖŐÚÜŰ]+) ?(\d+)?$/, (m, t, r, a) => `${t} ${r}${a ? ' ' + a : ''}`);
@@ -239,5 +242,6 @@ if (output) writeFileSync(output, json); else console.log(json);
 if (nyersFile) writeFileSync(nyersFile, JSON.stringify(sorok, null, 1));
 const db = {}; for (const r of rows) db[r.haszn] = (db[r.haszn] || 0) + 1;
 console.error(`${sorok.length} sor a táblázatban, ${rows.length} sor a kimeneten${P.szuro ? ' (szűrve)' : ''}. Módonként: ${JSON.stringify(db)}`);
-if (tobbszor.length) console.error(`Több sorban szereplő részletek (egy sorba vonva): ${tobbszor.map(([n, cs]) => `${n} (${cs.map(r => r.haszn).join(', ')})`).join('; ')}`);
+const tobbMod = tobbszor.filter(([, cs]) => new Set(cs.map(r => r.haszn)).size > 1);   // az azonos módú ismétlés nem kérdéses
+if (tobbMod.length) console.error(`Több fahasználati móddal szereplő részletek (egy sorba vonva): ${tobbMod.map(([n, cs]) => `${n} (${cs.map(r => r.haszn).join(', ')})`).join('; ')}`);
 if (kihagyott.size) console.error(`A táblázaton kívüli szövegek (kiegészítő információ lehet bennük):\n${[...kihagyott].map(([t, n]) => `  ${n > 1 ? n + '× ' : ''}${t}`).join('\n')}`);
