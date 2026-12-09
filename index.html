@@ -430,7 +430,7 @@ map.on('popupclose',e=>{ if(e.popup===pop){ pop=null; deselect(); } });
 
 const $ = id => document.getElementById(id);
 function baseFilter(f){ const q=$('q').value.trim().toLowerCase().replace(/\s+/g,' ');
- return activeSrc.has(f.src.id) && (!$('onlyProt').checked || /^Védett/.test(f.vedett||'')) && !offStates.has(f.allapot) &&
+ return activeSrc.has(f.src.id) && (!$('onlyProt').checked || /^(Fokozottan )?védett/i.test(f.vedett||'')) && !offStates.has(f.allapot) &&
   (!q || `${f.hely} ${f.tag} ${f.res} ${f.hely} ${f.tag}/${f.res} ${f.haszn} ${modeOf(f.haszn).n}`.toLowerCase().includes(q)); }
 const visible = () => F.filter(f=>baseFilter(f) && !offModes.has(f.haszn));
 
