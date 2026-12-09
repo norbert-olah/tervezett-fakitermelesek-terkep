@@ -11,7 +11,7 @@ const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!o
 
 // Elvárt darabszám közvetlenül az adatfájlokból
 const html = readFileSync('index.html', 'utf8');
-const ERDO = { sources: [], add(s) { this.sources.push(s); } };
+const ERDO = { sources: [], jelzesek: [], add(s) { this.sources.push(s); }, allapotok(a) { this.jelzesek = a; } };
 const ctx = vm.createContext({ ERDO });
 for (const [, f] of html.matchAll(/<script src="(data\/[^"]+\.js)"><\/script>/g)) vm.runInContext(readFileSync(f, 'utf8'), ctx);
 const expected = ERDO.sources.reduce((n, s) => n + s.rows.length, 0);
@@ -167,8 +167,51 @@ async function run(label, viewport) {
   await page.close();
 }
 
+// Állapot szűrő: a valós data/allapotok.js helyett egy próbajelzést szolgálunk ki egy élő (és ha van, egy lekerült) részletre.
+const GONE = 'Lekerült a forrásból';
+const allRows = ERDO.sources.flatMap(s => s.rows.map(r => ({ s, r })));
+const live = allRows.find(({ r }) => !(r[11] && r[11][GONE]) && !ERDO.jelzesek.some(j => j.forras && j.reszlet === r[0]));
+const goneRow = allRows.find(({ r }) => r[11] && r[11][GONE] && !ERDO.jelzesek.some(j => j.reszlet === r[0]));
+const fixture = [live, goneRow].filter(Boolean).map(({ s, r }, i) => ({ forras: s.id, reszlet: r[0], allapot: 'elvegzett', mikor: i ? '2025' : '2025-11', jelezve: '2026-12-09', megjegyzes: 'Próbajelzés' }));
+const doneExpected = new Set([...ERDO.jelzesek.filter(j => j.allapot === 'elvegzett'), ...fixture].map(j => j.forras + '|' + j.reszlet)).size;
+async function runStatus(label, viewport) {
+  console.log(`\n— ${label}: Állapot szűrő próbajelzéssel (${viewport.width}×${viewport.height})`);
+  const page = await browser.newPage({ viewport });
+  const pageErrors = []; page.on('pageerror', e => pageErrors.push(e.message));
+  await page.route(/arcgisonline\.com|openstreetmap\.(org|hu)|opentopomap\.org|nebih\.gov\.hu/, r => r.abort());
+  await page.route(/\/data\/allapotok\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: `ERDO.allapotok(${JSON.stringify([...ERDO.jelzesek, ...fixture])});` }));
+  await page.goto(BASE, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.L && document.querySelector('#stats b'), null, { timeout: 15000 }).catch(() => {});
+  check(!pageErrors.length, `nincs JavaScript-kivétel${pageErrors.length ? ': ' + pageErrors.join(' | ') : ''}`);
+  const mobile = await page.locator('#handle').isVisible();
+  if (mobile) { for (let i = 0; i < 3 && (await page.locator('#side').getAttribute('data-state')) !== 'full'; i++) await page.click('#handle'); await page.waitForTimeout(400); await page.click('#fltBtn'); }
+  check(await page.locator('#states input[data-st]').count() === 3, 'az Állapot szűrőben három állapot van');
+  check(Number(await page.locator('#stats b').first().textContent()) === expected, `alapból minden állapot látszik (${expected})`);
+  check(await page.locator('#list .item.done').count() === doneExpected, `a listában ${doneExpected} elvégzett részlet van jelölve`);
+  check(/^\d+ db/.test(await page.locator('[data-stn="elvegzett"]').textContent()) && (await page.locator('[data-stn="elvegzett"]').textContent()).startsWith(`${doneExpected} db`), 'az „Elvégzett” számlálója helyes');
+  if (goneRow) check(await page.locator(`#list .item.done:has-text("elvégezve (2025.)")`).count() >= 1, 'a lekerült, de elvégzettnek jelzett részlet az elvégzettek között van');
+  await page.locator('#states input[data-st="elvegzett"]').uncheck();
+  check(Number(await page.locator('#stats b').first().textContent()) === expected - doneExpected && await page.locator('#list .item.done').count() === 0, 'az „Elvégzett” kikapcsolása elrejti a jelzett részleteket');
+  if (mobile) {
+    const fl = page.locator('#fltBtn');
+    check((await fl.locator('.c').textContent()) === '1', `a Szűrők gomb jelzi a kikapcsolt állapotot („${await fl.getAttribute('aria-label')}”)`);
+  }
+  await page.locator('#states input[data-st="elvegzett"]').check();
+  await page.locator('#states input[data-st="lekerult"]').uncheck();
+  check(await page.locator('#list .item.gone').count() === 0, 'a „Lekerült” kikapcsolása elrejti a megerősítés nélkül lekerült részleteket');
+  await page.locator('#states input[data-st="lekerult"]').check();
+  if (mobile) await page.click('#fltBtn');
+  await page.locator('#list .item.done').first().click();
+  await page.waitForSelector('.leaflet-popup-content .pp', { timeout: 5000 }).catch(() => {});
+  check(/Elvégezve/.test(await page.locator('.leaflet-popup-content .pp .done').textContent().catch(() => '')), 'az elvégzett részlet ablakában megjelenik az „Elvégezve” jelzés');
+  check(await page.evaluate(() => [...document.querySelectorAll('path.leaflet-interactive')].some(p => /^url\(#h/.test(p.getAttribute('fill') || ''))), 'az elvégzett részlet sraffozott kitöltést kap');
+  await page.close();
+}
+
 await run('asztali', { width: 1280, height: 800 });
 await run('mobil', { width: 375, height: 812 });
+await runStatus('asztali', { width: 1280, height: 800 });
+await runStatus('mobil', { width: 375, height: 812 });
 await browser.close();
 
 console.log(failures.length ? `\n${failures.length} ellenőrzés bukott el.` : '\nMinden ellenőrzés rendben.');

@@ -15,10 +15,14 @@ for (const [, tag, url] of html.matchAll(/<(script|link)\b[^>]*?\b(?:src|href)="
   err(`index.html: külső ${tag === 'script' ? 'script' : 'stílus/erőforrás'} (${url}) – tedd a vendor/ mappába`);
 for (const [, url] of html.matchAll(/url\(\s*["']?(https?:\/\/[^"')]+)/g)) err(`index.html: külső CSS-erőforrás (${url})`);
 
-const referenced = [...html.matchAll(/<script src="(data\/[^"]+\.js)"><\/script>/g)].map(m => m[1]);
+const STATUS_FILE = 'data/allapotok.js';   // kézzel vezetett állapotjelzések, nem forrásfájl
+const referencedAll = [...html.matchAll(/<script src="(data\/[^"]+\.js)"><\/script>/g)].map(m => m[1]);
 const onDisk = readdirSync('data').filter(f => f.endsWith('.js')).map(f => 'data/' + f);
-for (const f of onDisk) if (!referenced.includes(f)) err(`${f} nincs betöltve az index.html-ben`);
-for (const f of referenced) if (!onDisk.includes(f)) err(`az index.html olyan fájlt tölt be, ami nincs meg: ${f}`);
+for (const f of onDisk) if (!referencedAll.includes(f)) err(`${f} nincs betöltve az index.html-ben`);
+for (const f of referencedAll) if (!onDisk.includes(f)) err(`az index.html olyan fájlt tölt be, ami nincs meg: ${f}`);
+if (referencedAll.includes(STATUS_FILE) && referencedAll.indexOf(STATUS_FILE) !== referencedAll.length - 1)
+  err(`index.html: a ${STATUS_FILE} a forrásfájlok után töltődjön be`);
+const referenced = referencedAll.filter(f => f !== STATUS_FILE);
 
 // 2. ismert fahasználati módok (hivatalos kódok) az index.html MODES tömbjéből
 const groups = new Set([...html.matchAll(/^ \{k:'([^']+)', n:'[^']+',(?: s:'[^']+',)? d:'/gm)].map(m => m[1]));
@@ -101,6 +105,44 @@ for (const s of ERDO.sources) {
   });
   total += s.rows.length;
   console.log(`✓ ${s.id}: ${s.rows.length} erdőrészlet`);
+}
+
+// 4. állapotjelzések (data/allapotok.js): minden jelzés egy létező részletre mutasson, különben az elírás csendben elveszne
+if (onDisk.includes(STATUS_FILE)) {
+  let list = null;
+  try { vm.runInNewContext(readFileSync(STATUS_FILE, 'utf8'), { ERDO: { allapotok: a => { list = a; } } }, { filename: STATUS_FILE }); }
+  catch (e) { err(`${STATUS_FILE}: JavaScript-hiba: ${e.message}`); }
+  if (!Array.isArray(list)) err(`${STATUS_FILE}: egy ERDO.allapotok([...]) hívást várok`);
+  else {
+    const STATES = ['elvegzett'];
+    const FIELDS = ['forras', 'reszlet', 'ret_id', 'allapot', 'mikor', 'jelezve', 'megjegyzes'];
+    const norm = n => String(n).replace(/\s+/g, ' ').trim();
+    const seen = new Set(), seenRows = new Set();
+    list.forEach((j, i) => {
+      const R = `${STATUS_FILE} #${i + 1}${j && j.reszlet ? ` „${j.reszlet}”` : ''}`;
+      if (!j || typeof j !== 'object' || Array.isArray(j)) { err(`${R}: objektumot várok`); return; }
+      for (const k of Object.keys(j)) if (!FIELDS.includes(k)) err(`${R}: ismeretlen mező: ${k}`);
+      for (const k of ['forras', 'reszlet', 'allapot', 'jelezve']) if (!j[k]) err(`${R}: hiányzó mező: ${k}`);
+      if (j.allapot && !STATES.includes(j.allapot)) err(`${R}: ismeretlen állapot: ${j.allapot} (lehetséges: ${STATES.join(', ')})`);
+      if (j.jelezve && !isDate(j.jelezve)) err(`${R}: a jelezve nem ÉÉÉÉ-HH-NN dátum: ${j.jelezve}`);
+      if (j.mikor != null && !(/^\d{4}$/.test(j.mikor) || isMonth(j.mikor) || isDate(j.mikor))) err(`${R}: a mikor nem ÉÉÉÉ, ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN: ${j.mikor}`);
+      if (j.megjegyzes != null && typeof j.megjegyzes !== 'string') err(`${R}: a megjegyzes szöveg legyen`);
+      if (j.ret_id != null && typeof j.ret_id !== 'number') err(`${R}: a ret_id szám legyen`);
+      const s = ERDO.sources.find(s => s.id === j.forras);
+      if (j.forras && !s) { err(`${R}: ismeretlen forrás: ${j.forras}`); return; }
+      if (!s || !j.reszlet) return;
+      const key = `${j.forras}|${norm(j.reszlet)}`;
+      if (seen.has(key)) err(`${R}: ismétlődő jelzés`); seen.add(key);
+      const byName = s.rows.find(r => norm(r[0]) === norm(j.reszlet));
+      const byRet = j.ret_id != null && s.rows.find(r => r[9] === j.ret_id);
+      if (!byName && !byRet) err(`${R}: nincs ilyen erdőrészlet a(z) ${j.forras} forrásban${j.ret_id != null ? ` (RET_ID ${j.ret_id} alapján sem)` : ''}`);
+      else if (!byName) warn(`${R}: a név nem illeszkedik, csak a RET_ID (${byRet[0]})`);
+      else if (byRet && byRet !== byName) err(`${R}: a név és a RET_ID más-más részletre mutat (${byRet[0]})`);
+      const row = byName || byRet;
+      if (row) { if (seenRows.has(row)) err(`${R}: ugyanarra a részletre (${row[0]}) már van jelzés`); seenRows.add(row); }
+    });
+    console.log(`✓ ${STATUS_FILE}: ${list.length} állapotjelzés`);
+  }
 }
 
 for (const w of warnings) console.log(`::warning::${w}`);

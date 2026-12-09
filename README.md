@@ -25,6 +25,36 @@ Háttér: a Telex 2026. 11. 23-i cikke szerint minden erdőgazdaság másképp (
 
 A „lekerült” részletek egy korábbi importban még szerepeltek, a forrás legutóbbi változatában már nem. A térképen a legutóbb közzétett adataikkal, halványítva és jelölve maradnak, mert a munka elkészülhetett, de el is maradhatott. A szűrők között elrejthetők. A frissítéskor az erdőrészletet a neve azonosítja: ha továbbra is szerepel a forrásban, a friss adat váltja fel a régit, így nem lesz duplikáció (`tools/merge-rows.mjs`).
 
+### Állapotjelzések (elvégzett munkák)
+
+A forrásokból nem derül ki, hogy egy munkát elvégeztek-e: ha egy részlet lekerül a forrásból, az azt is jelentheti, hogy elkészült, és azt is, hogy elálltak tőle. Ezért az elvégzést a térkép nem következteti ki, hanem csak megerősített jelzés alapján mutatja (pl. helyszíni megfigyelés, az erdőgazdaság vagy a hatóság közlése). Ezeket a jelzéseket a kézzel vezetett `data/allapotok.js` tartalmazza. A forrásfájlok frissítése nem írja felül, a története gitben követhető.
+
+A térkép „Állapot” szűrője három állapotot különít el, alapból mindhármat mutatja:
+
+| Állapot | Mikor | Megjelenés |
+|---|---|---|
+| Tervezett | a forrás jelenleg is közli, nincs róla jelzés | a mód színével kitöltve |
+| Elvégzett (megerősített) | van róla jelzés, akár szerepel még a forrásban, akár lekerült | a mód színével sraffozva, a listában „✓ elvégezve” |
+| Lekerült a forrásból, ok ismeretlen | a forrás már nem közli, és nincs róla jelzés | halványítva, a listában „lekerült a forrásból” |
+
+Egy jelzés felvétele: írj egy sort a `data/allapotok.js` tömbjébe, majd futtasd a `node tools/ci/validate-data.mjs`-t.
+
+```js
+{forras:'bp-erdo', reszlet:'Vajta 7 C', allapot:'elvegzett', mikor:'2025', jelezve:'2026-12-09', megjegyzes:'…'},
+```
+
+| Mező | Kötelező | Tartalom |
+|---|---|---|
+| `forras` | igen | a forrás azonosítója (a `data/<forrás>.js` `id` mezője) |
+| `reszlet` | igen | az erdőrészlet neve pontosan úgy, ahogy a forrásfájlban szerepel |
+| `ret_id` | nem | NÉBIH RET_ID; ha a név nem illeszkedik (pl. a forrás átnevezte a részletet), ez alapján keres |
+| `allapot` | igen | egyelőre csak `'elvegzett'` |
+| `mikor` | nem | mikor végezték el: `ÉÉÉÉ`, `ÉÉÉÉ-HH` vagy `ÉÉÉÉ-HH-NN` |
+| `jelezve` | igen | a jelzés felvételének napja, `ÉÉÉÉ-HH-NN` |
+| `megjegyzes` | nem | szabad szöveg; a térképen nyilvánosan megjelenik, ezért személyes adat ne kerüljön bele |
+
+Az ellenőrzés hibát jelez, ha egy jelzés nem illeszkedik egyik részletre sem (elírás), ismeretlen a mező vagy az állapot, vagy egy részletre két jelzés is jut. Frissítéskor a `merge-rows.mjs` kiírja, ha egy elvégzettként jelzett részlet most került le a forrásból, illetve ha a forrás még közli. Ha egy elvégzettnek jelzett részletre később új munkát terveznek, a jelzést törölni kell.
+
 ## Importálási napló
 
 Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A frissítések erdőrészletenkénti változáslistája a [docs/frissitesek](docs/frissitesek/) mappában van (2026-12-09: [változások](docs/frissitesek/2026-12-09.md)). A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
@@ -106,6 +136,7 @@ data/pilisi-parkerdo.js    Pilisi Parkerdő adatai
 data/sefag.js              SEFAG adatai
 data/vadex.js              VADEX adatai
 data/eszakerdo.js          Északerdő adatai
+data/allapotok.js          kézzel vezetett, megerősített állapotjelzések (elvégzett munkák)
 tools/nebih-export.js      konzolscript: erdőrészlet-lista → adatsorok a NÉBIH-ből
 tools/mymaps-kml-export.js konzolscript: Google My Maps → adatsorok (poligonnál geometriával; presetek: Vérteserdő, Egererdő)
 tools/powerbi-export.js    konzolscript: Mecsekerdő Power BI-jelentés → adatsorok (geometriával)
@@ -124,7 +155,7 @@ rsvg-convert -w 140 -h 140 favicon.svg -o /tmp/t140.png
 convert -size 180x180 xc:'#f6f7f4' /tmp/t140.png -gravity center -composite apple-touch-icon.png
 ```
 
-Egy adatsor: `[erdőrészlet, fahasználati mód, várható befejezés, körzet, terület (ha), tulajdon, rendeltetés, Natura 2000, védettség, NÉBIH RET_ID, geometria, extra]`. A fahasználati mód a hivatalos (NÉBIH) kód, pl. `NFGY`; a forrásonkénti elnevezések leképezése a [fogalomtárban](docs/fahasznalati-modok.md#leképezés-a-források-elnevezései--hivatalos-kód) van; ha a forrás elnevezése ettől eltér, az az `extra` mező „Fahasználat a forrás szerint” címkéjébe kerül (a szkriptek ezt maguktól kitöltik). Az utolsó, opcionális `extra` elem a forrás saját adatai `{címke: érték}` formában. A várható befejezés `ÉÉÉÉ-HH-NN` vagy (ha a forrás csak hónapot ad) `ÉÉÉÉ-HH`. A geometria poligononként gyűrűk listája, [Google encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) formában (1e-5 fok ≈ 1 m pontosság).
+Egy adatsor: `[erdőrészlet, fahasználati mód, várható befejezés, körzet, terület (ha), tulajdon, rendeltetés, Natura 2000, védettség, NÉBIH RET_ID, geometria, extra]`. A fahasználati mód a hivatalos (NÉBIH) kód, pl. `NFGY`; a forrásonkénti elnevezések leképezése a [fogalomtárban](docs/fahasznalati-modok.md#leképezés-a-források-elnevezései--hivatalos-kód) van; ha a forrás elnevezése ettől eltér, az az `extra` mező „Fahasználat a forrás szerint” címkéjébe kerül (a szkriptek ezt maguktól kitöltik). Az utolsó, opcionális `extra` elem a forrás saját adatai `{címke: érték}` formában. A várható befejezés `ÉÉÉÉ-HH-NN` vagy (ha a forrás csak hónapot ad) `ÉÉÉÉ-HH`. A geometria poligononként gyűrűk listája, [Google encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) formában (1e-5 fok ≈ 1 m pontosság). Az elvégzett állapot nem az adatsorban van, mert a frissítés a sort teljesen lecseréli; l. [Állapotjelzések](#állapotjelzések-elvégzett-munkák).
 
 ## Új forrás vagy frissítés
 
@@ -152,12 +183,14 @@ Minden pull requestnél és `main`-re pusholásnál lefut a `.github/workflows/c
   - 11 elemű-e a sor, vagy 12 elemű, ha az utolsó egy `{címke: szöveg}` extra objektum;
   - szerepel-e minden fahasználati mód (hivatalos kód) a `MODES` tömbben;
   - érvényes-e a polyline, zártak-e a gyűrűk, és Magyarországon belül vannak-e a koordináták;
-  - van-e sor a forráshoz az **Importálási naplóban**.
+  - van-e sor a forráshoz az **Importálási naplóban**;
+  - a `data/allapotok.js` jelzései létező részletre mutatnak-e, és helyesek-e a mezőik.
 - **Böngészős füstteszt** (`tools/ci/smoke-test.mjs`, Playwright + Chromium): asztali és mobil méretben betölti az oldalt, és ellenőrzi, hogy
   - nincs-e JavaScript-hiba;
   - mind az összes erdőrészlet kirajzolódik-e;
   - működik-e a keresés és a felugró ablak;
-  - látszik-e a névjegy doboz a Visszajelzés linkkel, és teljes-e a Források ablak.
+  - látszik-e a névjegy doboz a Visszajelzés linkkel, és teljes-e a Források ablak;
+  - működik-e az Állapot szűrő (a teszt ehhez egy próbajelzést szolgál ki a `data/allapotok.js` helyett).
 
   A háttércsempéket és a NÉBIH-réteget a teszt kikapcsolja, hogy külső szolgáltatás kiesése ne buktassa. A képernyőképek letölthetők a futás artifactjai közül.
 
