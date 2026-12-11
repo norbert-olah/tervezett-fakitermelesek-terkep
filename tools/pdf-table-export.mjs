@@ -6,7 +6,7 @@
 //
 // Használat (Node 18+, függőség nélkül):
 //   node tools/pdf-table-export.mjs <preset> <PDF-fájl vagy pdftotext-kimenet> [kimenet.json] [--nyers nyers.json]
-//   preset: bp-erdo | verteserdo | bakonyerdo | gyulaj | ipolyerdo | kaeg | pilisi-parkerdo | sefag | vadex
+//   preset: bp-erdo | verteserdo | bakonyerdo | dalerd | eszakerdo | gemenc | gyulaj | ipolyerdo | kaeg | kaszo | kefag | nefag | nyirerdo | pilisi-parkerdo | sefag | szherdeszet | vadex | verga | zalaerdo
 //  1. Töltsd le a PDF-et (a link a data/<forrás>.js „pdf” mezőjében van).
 //  2. Futtasd a szkriptet. A PDF szövegét az Xpdf 4-es pdftotext „-table” módja olvassa ki, mert az a többsoros
 //     cellákat is a helyükön tartja (a Poppler pdftotext-jében nincs ilyen mód, a „-layout” elcsúsztatja a sorokat).
@@ -149,6 +149,77 @@ const PRESETS = {
     sor: new RegExp(String.raw`^(?<kozseg>\S.*?)\s{2,}(?<tag>\d+)\s+(?<reszlet>${RESZLET})\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>Igen|Nem)$`),
     codes: { 'Egészségügyi termelés': 'EÜ', 'Akác tarvágás': 'TRV' },
     extra: erintett
+  },
+  dalerd: {
+    // Azonosító (Név) | Teljes terület (ha) | Érintett terület (ha) | Tervezett használati mód | Védettség | Természetességi mutató
+    sor: new RegExp(String.raw`^(?<nev>\S.*?\d+\s*\/?\s*[A-ZÁÉÍÓÖŐÚÜŰ]+(?:\s*\d+)?)\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>(?:Nem\s+|Fokozottan\s+)?[Vv]édett)\s*\/\s*(?<natura>(?:Nem\s+)?Natura\s*2000-es)\s{2,}(?<termesz>\S.*)$`),
+    codes: { 'Egészségügyi termelés': 'EÜ' },
+    tobbMod: true,
+    extra: r => ({ ...erintett(r), ...(r.termesz ? { 'Természetességi mutató (forrás)': r.termesz } : {}) })
+  },
+  gemenc: {
+    // Védettség | Natura 2000 | erdőrészlet | fahasználati mód | erdőrészlet területe (ha) | fakitermelés érintett területe (ha)
+    // Két sornál a teljes terület üres, csak az érintett terület szerepel.
+    sor: new RegExp(String.raw`^(?<vedett>${VEDETT})\s+(?<natura>igen|nem)\s+(?<nev>${NEV})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ0-9-]{2,8})(?:\s+(?<terulet>${SZAM}))?\s+(?<erintett>${SZAM})$`),
+    javit: { 'Pöröböly': 'Pörböly' },
+    codes: {},
+    tobbMod: true,
+    extra: erintett
+  },
+  kaszo: {
+    // Község | Tag | Erdőrészlet | Erdőrészlet teljes területe (ha) | Érintett terület (ha) | Fakitermelés módja | Védettségi kategória | NATURA 2000 hálózat része
+    sor: new RegExp(String.raw`^(?<kozseg>\S.*?)\s{2,}(?<tag>\d+)\s+(?<reszlet>${RESZLET})\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>Igen|Nem)$`),
+    codes: { 'Fokozatos felújítóvágás bontóvágása': 'FVB', 'Fokozatos felújítóvágás végvágása': 'FVV', 'Egészségügyi termelés': 'EÜ' },
+    tobbMod: true,
+    extra: erintett
+  },
+  kefag: {
+    // Község | Tag | Részlet | Erdőrészlet teljes területe (ha) | Érintett terület (ha) | Fakitermelés módja | Védettségi kategória | NATURA 2000 hálózat igen
+    sor: new RegExp(String.raw`^(?<kozseg>\S.*?)\s{2,}(?<tag>\d+)\s+(?<reszlet>[A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű]+(?:\s*\d+)?)\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[a-zA-ZÁÉÍÓÖŐÚÜŰáéíóöőúüű][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>[Ii]gen|[Nn]em)$`),
+    codes: { 'egészségügyi termelés': 'EÜ' },
+    tobbMod: true,
+    extra: r => ({ ...erintett(r), ...helyi(r) })
+  },
+  nefag: {
+    // Község | Tag, részlet | Teljes terület (ha) | Érintett terület (ha) | Használati mód | Védettségi kategória | NATURA 2000 hálózat részre | Illetékes Nemzeti Park
+    sor: new RegExp(String.raw`^(?<kozseg>\S.*?)\s{2,}(?<tag>\d+)\s*\/?\s*(?<reszlet>[A-ZÁÉÍÓÖŐÚÜŰ]+(?:\s*\d+)?)\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰa-záéíóöőúüű][^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>[Ii]gen|[Nn]em)\s{2,}(?<np>\S.*)$`),
+    javit: { 'Kisújszállás 22 F': 'Kisújszállás 22 F 2' },
+    codes: { 'Törzs kiválasztó gyérítés': 'TKGY', 'Növedék fokozó gyérítés': 'NFGY', 'Egészségügyi gyérítés': 'EÜ' },
+    tobbMod: true,
+    extra: r => ({ ...erintett(r), ...helyi(r), ...(r.np ? { 'Illetékes nemzeti park (forrás)': r.np } : {}) })
+  },
+  nyirerdo: {
+    // Erdőrészlet megnevezése | Teljes terület | Érintett terület | Használati mód | Főfafaj | Természetességi kategória | Védettség | Natura 2000 hálózat
+    sor: new RegExp(String.raw`^(?<nev>\S.*?\d+\s*\/?\s*[A-ZÁÉÍÓÖŐÚÜŰ]+(?:\s*\d+)?)\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>(?:Törzskiválasztó\s+gyérítés|Növedékfokozó\s+gyérítés|Fokozatos\s+felújítóvágás\s+(?:bontása|végvágása)|Egészségügyi\s+(?:termelés|fakitermelés)|[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?))\s{2,}(?<fafaj>\S.*?)\s{2,}(?<termesz>(?:Természetes|Természetszerű|Természetközeli|Átmeneti|Származék|Kultúr|Faültetvény)[^\d]*?)\s{2,}(?<vedett>${VEDETT})\s+(?<natura>(?:Nem\s+)?[Rr]észe)$`),
+    javit: { 'Füklöp': 'Fülöp', 'Debrecen 8/M': 'Debrecen 8 M 1', 'Debrecen 8 M': 'Debrecen 8 M 1' },
+    codes: { 'Fokozatos felújítóvágás bontása': 'FVB', 'Fokozatos felújítóvágás végvágása': 'FVV', 'Egészségügyi termelés': 'EÜ' },
+    tobbMod: true,
+    extra: r => ({ ...erintett(r), ...helyi(r), ...(r.fafaj ? { 'Főfafaj (forrás)': r.fafaj } : {}), ...(r.termesz ? { 'Természetességi kategória (forrás)': r.termesz } : {}) })
+  },
+  szherdeszet: {
+    // Erdészeti Igazgatóság | AZOK | Erdőrészlet | Erdőrészlet területe (ha) | Érintett terület (ha) | Használat módja | Védettség | Natura 2000
+    sor: new RegExp(String.raw`^(?<erdeszet>\S.*?Igazgatóság)\s+(?<azok>\d{10})\s+(?<nev>${NEV})\s+(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>(?:nem\s+|fokozottan\s+)?védett(?:\s+természeti\s+terület)?)\s{2,}(?<natura>(?:nem\s+)?része\s+a\s+hálózatnak)$`),
+    javit: { 'Szgotthárd-Má.újfalu': 'Szentgotthárd-Máriaújfalu', 'Szgotthárd-Rábafüzes': 'Szentgotthárd-Rábafüzes',
+             'Kám 1 KI': 'Kám 1 EK', 'Kám 2 KI': 'Kám 2 EK' },
+    codes: {},
+    tobbMod: true,
+    extra: r => ({ 'Erdészet': r.erdeszet, ...erintett(r) })
+  },
+  verga: {
+    // Község | Tag | Részlet | Részlet teljes területe (ha) | Érintett terület (ha) | Fakitermelés módja | Védettség foka | NATURA 2000 hálózat része
+    // Néhány sorban „nem védet” elírás szerepel.
+    sor: new RegExp(String.raw`^(?<kozseg>\S.*?)\s{2,}(?<tag>\d+)\s+(?<reszlet>[A-ZÁÉÍÓÖŐÚÜŰ]+(?:\s*\d+)?)\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>(?:[Nn]em|[Hh]elyi|[Ff]okozottan)?\s*[Vv]édett?)\s+(?<natura>[Ii]gen|[Nn]em)$`),
+    javit: { 'Dudar 15 H': 'Dudar 15 H 1' },
+    codes: { 'Egészségügyi termelés': 'EÜ', 'Fokozatos felújítóvágás bontás': 'FVB', 'Fokozatos felújítóvágás végvágás': 'FVV' },
+    tobbMod: true,
+    extra: r => ({ ...erintett(r), ...helyi(r) })
+  },
+  zalaerdo: {
+    // Erdőrészlet neve | Teljes terület(ha) | Érintett terület(ha) | Fakitermelés módja | Védettség foka | Natura 2000 érintettség
+    sor: new RegExp(String.raw`^(?<nev>${NEV})\s{2,}(?<terulet>${SZAM})\s+(?<erintett>${SZAM})\s+(?<mod>[A-ZÁÉÍÓÖŐÚÜŰ][^\d]*?)\s{2,}(?<vedett>(?:Nem\s+|Fokozottan\s+)?[Vv]édett(?:\s+természeti)?\s+terület)\s+(?<natura>IGEN|NEM)$`),
+    codes: { 'Készletgondozó használat (szálalás)': 'KGH', 'Fekvő fa felkészítése': 'BIZ-FEKVO' },
+    tobbMod: true,
+    extra: r => ({ ...erintett(r), ...helyi(r) })
   }
 };
 
@@ -214,7 +285,7 @@ for (const raw of text.split(/\r?\n|\f/)) {
   const m = t.match(P.sor);
   if (m) {
     const r = Object.fromEntries(Object.entries(m.groups).map(([k, v]) => [k, v == null ? null : v.replace(/\s+/g, ' ').trim()]));
-    if (r.nev == null && r.kozseg) r.nev = `${r.kozseg} ${r.tag} ${r.reszlet}`;
+    if (r.nev == null && r.kozseg) r.nev = `${r.kozseg} ${r.tag} ${r.reszlet.toUpperCase()}`;
     sorok.push(r);
     continue;
   }

@@ -195,6 +195,27 @@ Az „Előfordulás” oszlop a 2026. 12. 09-i import részletszáma (a forrásb
 | Északerdő | tisztítás, törzskiválasztó gyérítés, növedékfokozó gyérítés, készletgondozó használat, szálalóvágás, tarvágás, egyéb termelés | TI, TKGY, NFGY, KGH, SZV, TRV, ET | 18, 44, 69, 1, 40, 11, 54 | a hivatalos nevek; KGH: l. 4. |
 | Északerdő | egészségügyi termelés | EÜ | 38 | rövidített név, l. 6.; 4 részletnél az NFGY mellett, l. 15. |
 | Északerdő | fokozatos felújítóvágás | `BIZ-FV` (bizonytalan) | 52 | l. 16. |
+| DALERD | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Tarvágás, Egyéb termelés | TI, TKGY, NFGY, TRV, ET | 18, 6, 3, 3, 7 | a hivatalos nevek (2026. 12. 11-i import) |
+| DALERD | Egészségügyi termelés | EÜ | 1 | rövidített név, l. 6. |
+| Gemenc | TI, TKGY, NFGY, EÜ, ET, FVB, FVV, TRV | ugyanaz | 6, 21, 63, 8, 8, 4, 1, 44 | a NÉBIH-kódok (2026. 12. 11-i import) |
+| KASZÓ | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Tarvágás | TI, TKGY, NFGY, TRV | 14, 18, 12, 12 | a hivatalos nevek (2026. 12. 11-i import) |
+| KASZÓ | Fokozatos felújítóvágás bontóvágása, Fokozatos felújítóvágás végvágása | FVB, FVV | 8, 1 | l. 9. |
+| KASZÓ | Egészségügyi termelés | EÜ | 1 | rövidített név, l. 6. |
+| KEFAG | tisztítás, törzskiválasztó gyérítés, növedékfokozó gyérítés, tarvágás, egyéb termelés | TI, TKGY, NFGY, TRV, ET | 18, 20, 5, 105, 6 | a hivatalos nevek (2026. 12. 11-i import) |
+| KEFAG | egészségügyi termelés | EÜ | 4 | rövidített név, l. 6. |
+| NEFAG | Tisztítás, Tarvágás, Egyéb termelés | TI, TRV, ET | 79, 94, 22 | a hivatalos nevek (2026. 12. 11-i import) |
+| NEFAG | Törzs kiválasztó gyérítés, Növedék fokozó gyérítés | TKGY, NFGY | 99, 24 | különírt alakok |
+| NEFAG | Egészségügyi gyérítés | EÜ | 8 | l. 17.; 6 részletnél a TRV mellett mellékmódként |
+| NYÍRERDŐ | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Tarvágás, Egyéb termelés | TI, TKGY, NFGY, TRV, ET | 79, 61, 16, 42, 3 | a hivatalos nevek (2026. 12. 11-i import) |
+| NYÍRERDŐ | Fokozatos felújítóvágás bontása, Fokozatos felújítóvágás végvágása | FVB, FVV | 1, 1 | l. 9. |
+| NYÍRERDŐ | Egészségügyi termelés | EÜ | 7 | rövidített név, l. 6.; 2 részletnél a TRV mellett mellékmódként |
+| Szombathelyi Erdészeti | Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Készletgondozó használat, Szálalóvágás, Felújító vágás bontó vágása, Felújító vágás végvágása, Tarvágás, Egészségügyi fakitermelés, Egyéb termelés | TKGY, NFGY, KGH, SZV, FVB, FVV, TRV, EÜ, ET | 36, 25, 2, 9, 6, 3, 13, 13, 14 | a hivatalos nevek (a Google Saját térképen NÉBIH-kódokkal, az FVB helyett `FFBV` kóddal is) |
+| VERGA | Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Készletgondozó használat, Egyéb termelés | TKGY, NFGY, KGH, ET | 17, 30, 1, 3 | a hivatalos nevek (2026. 12. 11-i import) |
+| VERGA | Fokozatos felújítóvágás bontás, Fokozatos felújítóvágás végvágás | FVB, FVV | 30, 3 | l. 9. |
+| VERGA | Egészségügyi termelés | EÜ | 24 | rövidített név, l. 6. |
+| Zalaerdő | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Szálalóvágás, Felújító vágás bontó vágása, Felújító vágás végvágása, Tarvágás, Egészségügyi fakitermelés | TI, TKGY, NFGY, SZV, FVB, FVV, TRV, EÜ | 37, 75, 136, 10, 26, 51, 26, 5 | a hivatalos nevek (2026. 12. 11-i import); ET 2 részletnél mellékmódként |
+| Zalaerdő | Készletgondozó használat (szálalás) | KGH | 12 | l. 4. és 8. |
+| Zalaerdő | Fekvő fa felkészítése | `BIZ-FEKVO` (bizonytalan) | – | l. 11.; 1 részletnél (Nagykanizsa-Bajcsa 1 H) az NFGY mellett mellékmódként |
 
 Összesen 427 részlet; az átalakítás előtt és után forrásonként azonos a részletszám és a hektárösszeg (BP Erdő 40 / 241,22 ha, Vérteserdő 98 / 849,56 ha, Mecsekerdő 206 / 1254,53 ha, Egererdő 83 / 834,03 ha).
 
@@ -216,6 +237,7 @@ Az „Előfordulás” oszlop a 2026. 12. 09-i import részletszáma (a forrásb
 14. **„Akác tarvágás” (VADEX) = TRV.** Tarvágás akácos állományban; a fafaj megnevezése a fakitermelés módját nem változtatja meg.
 15. **Több fahasználati móddal szereplő részletek.** Néhány forrás (KAEG, Ipoly Erdő, Bakonyerdő, Pilisi Parkerdő, SEFAG, Északerdő) egy erdőrészletet több sorban, több fahasználati móddal is közöl. A térképen részletenként egy sor van: a fő mód a fokozottabb fakitermelés (TRV, FVV, FVB, SZV, a bizonytalan véghasználatok, EÜ, KGH, NFGY, TKGY, TI, HGY, ET, VÁT, haszonvételek, `BIZ-FEKVO` sorrendben), azonos módnál a nagyobb érintett területű sor. A többi mód a felugró ablak „Megjegyzés” mezőjében szerepel: „A forrás több fahasználati módot jelöl meg erre az erdőrészletre. A többi: …”. Az azonos móddal ismétlődő sorok egy sorba vonódnak (`tools/pdf-table-export.mjs`, `tobbMod`).
 16. **„fokozatos felújítóvágás” (Északerdő) → `BIZ-FV`.** Az Evt. 71. § (1) d) pontja a fokozatos felújítóvágást egy módként sorolja fel, a NÉBIH bejelentési kódlistája viszont két lépésre bontja: bontó vágás (FVB) és végvágás (FVV). A térképen a kettő más csoportba kerül (FVB után egy ideig még idős fák állnak, FVV után csak fiatalos marad). Az Északerdő PDF-je csak a mód nevét adja meg, a cikk magyarázata pedig kifejezetten mindkét lépést ide sorolja („ideértve … az idős állomány … végvágását is”). Ezért egyik kód sem választható, a térkép bizonytalan besorolásként mutatja. A rangsorban (l. 15.) az FVV és az FVB közé kerül. Ha a forrás lépésenként is közli, a sorok átírandók FVB-re, illetve FVV-re.
+17. **„Egészségügyi gyérítés” (NEFAG) = EÜ.** A NÉBIH kódlistája nem ismer „egészségügyi gyérítés” módot; a NEFAG listájában más egészségügyi jellegű mód nem szerepel, így az egészségügyi fakitermelés (EÜ) helyi/köznyelvi megnevezése. A felugró ablakban az eredeti elnevezés is megjelenik.
 
 ## Csoportosítás és színek
 
