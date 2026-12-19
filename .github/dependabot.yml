@@ -4,7 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    reviewers: [norbert-olah]
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    reviewers: [norbert-olah]
