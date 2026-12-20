@@ -173,7 +173,9 @@ data/szherdeszet.js        Szombathelyi Erdészeti Zrt. adatai
 data/verga.js              VERGA adatai
 data/zalaerdo.js           Zalaerdő adatai
 data/allapotok.js          kézzel vezetett, megerősített állapotjelzések (elvégzett munkák)
+data/fokozottan-vedett.js  országos fokozottan védett erdőrészletek (NÉBIH, csak bekapcsoláskor töltődik be)
 tools/nebih-export.js      konzolscript: erdőrészlet-lista → adatsorok a NÉBIH-ből
+tools/nebih-fokozottan-vedett.mjs  Node-szkript: az összes fokozottan védett erdőrészlet letöltése és tömörítése a NÉBIH WFS-ből
 tools/mymaps-kml-export.js konzolscript: Google My Maps → adatsorok (poligonnál geometriával; presetek: Vérteserdő, Egererdő)
 tools/powerbi-export.js    konzolscript: Mecsekerdő Power BI-jelentés → adatsorok (geometriával)
 tools/pdf-table-export.mjs Node-szkript: PDF-táblázat → adatsorok (19 preset: BP Erdő, Vérteserdő tervezett munkái, Bakonyerdő, DALERD, Északerdő, Gemenc, Gyulaj, Ipoly Erdő, KAEG, KASZÓ, KEFAG, NEFAG, NYÍRERDŐ, Pilisi Parkerdő, SEFAG, Szombathelyi Erdészeti, VADEX, VERGA, Zalaerdő)

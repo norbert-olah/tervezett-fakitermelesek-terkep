@@ -26,8 +26,8 @@ async function run(label, viewport) {
   // A háttércsempék, a NÉBIH WMS és a turistaút-réteg külső szolgáltatás: kiesésük ne buktassa a tesztet.
   await page.route(/arcgisonline\.com|openstreetmap\.(org|hu)|opentopomap\.org|nebih\.gov\.hu/, r => r.abort());
   // Minden más külső kérés hiba: az oldalnak a saját fájljain kívül csak a térképcsempékhez szabad kimennie.
-  const external = [];
-  page.on('request', r => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && !/arcgisonline\.com|openstreetmap\.(org|hu)|opentopomap\.org|nebih\.gov\.hu/.test(u.hostname) && !u.protocol.startsWith('data')) external.push(u.hostname); });
+  const external = [], fvRequests = [];
+  page.on('request', r => { const u = new URL(r.url()); if (u.pathname.endsWith('/data/fokozottan-vedett.js')) fvRequests.push(u.pathname); if (!['localhost', '127.0.0.1'].includes(u.hostname) && !/arcgisonline\.com|openstreetmap\.(org|hu)|opentopomap\.org|nebih\.gov\.hu/.test(u.hostname) && !u.protocol.startsWith('data')) external.push(u.hostname); });
 
   const resp = await page.goto(BASE, { waitUntil: 'load' });
   check(resp && resp.ok(), `index.html betölt (HTTP ${resp && resp.status()})`);
@@ -81,6 +81,54 @@ async function run(label, viewport) {
 
   const polys = await page.locator('path.leaflet-interactive').count();
   check(polys === expected, `mind a ${expected} erdőrészlet poligonja kirajzolódott (talált: ${polys})`);
+  check(fvRequests.length === 0, 'a fokozottan védett réteg adatfájlja induláskor még nem töltődik le');
+
+  // Fokozottan védett réteg: alapból kikapcsolva, bekapcsoláskor lusta betöltéssel Canvasra rajzol a fakitermelések alá
+  if (mobile) await sheetTo('peek');
+  const fvLbl = page.locator('.leaflet-control-layers-overlays label:has-text("Fokozottan védett erdőrészletek")');
+  check(!(await fvLbl.locator('input').isChecked()), 'a Fokozottan védett erdőrészletek réteg alapból ki van kapcsolva');
+  await page.hover('.leaflet-control-layers');
+  await page.waitForTimeout(30);
+  await fvLbl.click();
+  await page.waitForFunction(() => window.ERDO?.fv?.rows?.length > 10000 && document.querySelector('.leaflet-fv-pane canvas'), null, { timeout: 15000 }).catch(() => {});
+  check(fvRequests.length === 1 && await page.evaluate(() => window.ERDO?.fv?.rows?.length === 18508), 'bekapcsoláskor betöltődik a 18 508 fokozottan védett erdőrészlet');
+  check(await page.evaluate(() => {
+    const fvZ = Number(getComputedStyle(document.querySelector('.leaflet-fv-pane')).zIndex);
+    const ovZ = Number(getComputedStyle(document.querySelector('.leaflet-overlay-pane')).zIndex);
+    return fvZ > 200 && fvZ < ovZ;
+  }), 'a fokozottan védett Canvas-réteg a fakitermelések alatt van (200 < fvPane < overlayPane)');
+  await page.mouse.move(10, 10);
+  await page.waitForTimeout(150);
+  const fvPt = await page.evaluate(() => {
+    const cv = document.querySelector('.leaflet-fv-pane canvas');
+    if (!cv) return null;
+    const rect = cv.getBoundingClientRect(), ctx = cv.getContext('2d');
+    const scaleX = cv.width / rect.width, scaleY = cv.height / rect.height;
+    const xMin = Math.max(10, Math.floor(window.innerWidth * 0.35)), xMax = Math.floor(window.innerWidth * 0.9);
+    const yMin = 60, yMax = Math.floor(window.innerHeight * 0.75);
+    for (let y = yMin; y < yMax; y += 4) {
+      for (let x = xMin; x < xMax; x += 4) {
+        if (document.elementFromPoint(x, y) !== cv) continue;
+        const px = ctx.getImageData(Math.floor((x - rect.left) * scaleX), Math.floor((y - rect.top) * scaleY), 1, 1).data;
+        if (px[3] > 40 && px[0] > px[1] && px[2] > px[1]) return { x, y };
+      }
+    }
+    return null;
+  });
+  check(!!fvPt, 'a fokozottan védett réteg lilás poligonjai ténylegesen kirajzolódtak a Canvasra');
+  if (fvPt) {
+    await page.mouse.click(fvPt.x, fvPt.y);
+    await page.waitForSelector('.leaflet-popup-content .pp', { timeout: 5000 }).catch(() => {});
+    const fvPopupTxt = await page.locator('.leaflet-popup-content .pp').textContent().catch(() => '');
+    check(/Fokozottan védett természeti terület/.test(fvPopupTxt) && /Terület[\d\s]+,\d{2} ha/.test(fvPopupTxt) && /Faállomány típus/.test(fvPopupTxt), `fokozottan védett poligonra kattintva megnyílik a részlet adatlapja${fvPopupTxt ? '' : ' (nem nyílt meg)'}`);
+  }
+  await page.hover('.leaflet-control-layers');
+  await page.waitForTimeout(30);
+  await fvLbl.click();
+  await page.mouse.move(10, 10);
+  await page.waitForTimeout(250); // a Leaflet 200 ms-os áttűnés után veszi ki a popupot a DOM-ból
+  check(!(await fvLbl.locator('input').isChecked()) && await page.locator('.leaflet-popup-content .pp').count() === 0, 'a fokozottan védett réteg kikapcsolásakor bezárul a nyitott adatlapja');
+  if (mobile) await sheetTo('full');
   const stat = await page.locator('#stats b').first().textContent();
   check(Number(stat) === expected, `a fejléc számlálója ${expected} (talált: ${stat})`);
   const items = await page.locator('#list .item').count();
