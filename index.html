@@ -225,7 +225,7 @@ header p{margin:0;font-size:13.5px;color:#cfe0d4}
 <div id="map"></div>
 
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
-<script>window.ERDO={sources:[],jelzesek:[],add(s){this.sources.push(s)},allapotok(a){this.jelzesek=a}};</script>
+<script>window.ERDO={sources:[],jelzesek:[],fv:null,add(s){this.sources.push(s)},allapotok(a){this.jelzesek=a},fokozottanVedett(d){this.fv=d;if(this._onFv)this._onFv(d)}};</script>
 <!-- Adatforrások: új forrás = új fájl a data/ mappában + egy sor ide -->
 <script src="data/bp-erdo.js"></script>
 <script src="data/verteserdo.js"></script>
@@ -356,10 +356,16 @@ const base = {
 let baseName = 'Térkép (Esri Topo)';
 try{ const s=localStorage.getItem('erdo-base'); if(s && base[s]) baseName=s; }catch(e){}
 base[baseName].addTo(map);
+// Országos fokozottan védett erdőrészletek: saját Canvas-rétegen a fakitermelések (overlayPane: 400) alatt,
+// alapból kikapcsolva, és csak az első bekapcsoláskor töltődik le (data/fokozottan-vedett.js).
+map.createPane('fvPane').style.zIndex = 350;
+const fvCanvas = L.canvas({pane:'fvPane',padding:.5,tolerance:3});
+const fokVedett = L.featureGroup();
+fokVedett.getAttribution = () => 'Fokozottan védett erdők: NÉBIH Erdőtérkép';
 const nebih = L.tileLayer.wms('https://erdoterkep.nebih.gov.hu/geoserver/nebih/wms',{layers:'KUL_RESZLET_VW',format:'image/png',transparent:true,version:'1.1.1',minZoom:12,maxZoom:20,opacity:.8,attribution:'Erdőrészletek: NÉBIH Erdőtérkép'});
 const turistautak = L.tileLayer('https://{s}.tile.openstreetmap.hu/tt/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:19,opacity:.9,attribution:'Turistautak: © <a href="https://turistautak.openstreetmap.hu/" target="_blank" rel="noopener">OpenStreetMap.hu</a> (<a href="https://hdyc.neis-one.org/?Domcsi" target="_blank" rel="noopener">Dömcsi</a>), © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> (ODbL)'});
 const labels = L.layerGroup();
-L.control.layers(base,{'Turistautak (OpenStreetMap.hu)':turistautak,'Összes erdőrészlet határa (NÉBIH)':nebih,'Részletjelek':labels},{collapsed:true}).addTo(map);
+L.control.layers(base,{'Fokozottan védett erdőrészletek (NÉBIH)':fokVedett,'Turistautak (OpenStreetMap.hu)':turistautak,'Összes erdőrészlet határa (NÉBIH)':nebih,'Részletjelek':labels},{collapsed:true}).addTo(map);
 L.control.scale({imperial:false}).addTo(map);
 map.on('baselayerchange',e=>{ try{localStorage.setItem('erdo-base',e.name)}catch(_){} });
 
@@ -418,9 +424,66 @@ labels.addTo(map);
 
 // A részlet adatai Leaflet popupban. Mobilon a lap ilyenkor csúcs állásba csukódik, hogy a popupnak a teljes térkép jusson,
 // és a popup legfeljebb a térkép magasságáig nő (a többi görgethető benne).
-let pop=null;
+let pop=null, fvLoaded=false, fvLoading=false, fvSel=null;
+const FV_FILL='#9333ea', FV_LINE='#5b21b6';
+const fvStyle = () => { const z=map.getZoom();
+ return {color:FV_LINE,weight:z<10?.5:z<12?.8:z<14?1.2:1.6,opacity:z<10?.55:z<12?.7:.88,fillColor:FV_FILL,fillOpacity:z<10?.28:.24}; };
+const fvSelStyle = () => ({color:'#2e1065',weight:3,opacity:1,fillColor:FV_FILL,fillOpacity:.4});
+const fvTip = L.tooltip({sticky:true});
+function clearFvSel(){ if(fvSel){ fvSel.setStyle(fvStyle()); fvSel=null; } }
+function fvPopupHtml(r,d,l){ const c=l.getBounds().getCenter(), la=c.lat.toFixed(5), lo=c.lng.toFixed(5);
+ return `<div class="pp"><h3>${esc(d.heg[r[0]])} ${esc(r[1])}</h3>
+ <div class="mode"><i style="background:${FV_FILL}66;box-shadow:inset 0 0 0 1.5px ${FV_LINE}"></i>Fokozottan védett természeti terület</div>
+ <table>
+ <tr><td>Terület</td><td>${fmt(r[2])} ha</td></tr>
+ <tr><td>Körzet</td><td>${esc(d.korzet[r[3]])}</td></tr>
+ <tr><td>Erdészeti táj</td><td>${esc(d.taj[r[4]])}</td></tr>
+ <tr><td>Tulajdonforma</td><td>${esc(d.tulf[r[5]])}</td></tr>
+ <tr><td>Elsődleges rendeltetés</td><td>${esc(d.rend1[r[6]]||null)}</td></tr>
+ ${d.rend2[r[7]]?`<tr><td>További rendeltetés 1</td><td>${esc(d.rend2[r[7]])}</td></tr>`:''}
+ ${d.rend3[r[8]]?`<tr><td>További rendeltetés 2</td><td>${esc(d.rend3[r[8]])}</td></tr>`:''}
+ <tr><td>Faállomány típus</td><td>${esc(d.fati[r[9]]||null)}</td></tr>
+ </table>
+ <div class="links"><a href="https://erdoterkep.nebih.gov.hu/" target="_blank" rel="noopener">NÉBIH Erdőtérkép</a><a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">Google Térkép</a><a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}" target="_blank" rel="noopener">OSM</a></div></div>`; }
+function selectFv(l,d,ll){
+ const old=pop; pop=null; if(old) map.closePopup(old);
+ deselect(); clearFvSel();
+ fvSel=l; l.setStyle(fvSelStyle()); l.bringToFront();
+ map.closeTooltip(fvTip);
+ if(mq.matches) setState('peek');
+ const opt={maxWidth:330}; if(mq.matches) opt.maxHeight=Math.max(200,map.getSize().y-70);
+ pop=L.popup(opt).setLatLng(ll||l.getBounds().getCenter()).setContent(fvPopupHtml(l._fv,d,l)).openOn(map);
+}
+function buildFv(d){
+ if(fvLoaded) return; fvLoaded=true; fvLoading=false;
+ const st=Object.assign({renderer:fvCanvas,pane:'fvPane'},fvStyle());
+ d.rows.forEach(r=>{ const l=L.polygon(r[10].map(p=>p.map(decode)),st); l._fv=r; fokVedett.addLayer(l); });
+ fokVedett.on('mouseover',e=>{ const l=e.layer, r=l._fv;
+  if(l!==fvSel){ l.setStyle({color:'#3b0764',weight:2.6,opacity:1,fillOpacity:.38});
+   fvTip.setContent(`${d.heg[r[0]]} ${r[1]} – fokozottan védett (${fmt(r[2])} ha)`).setLatLng(e.latlng).openOn(map); } });
+ fokVedett.on('mousemove',e=>{ if(map.hasLayer(fvTip)) fvTip.setLatLng(e.latlng); });
+ fokVedett.on('mouseout',e=>{ const l=e.layer; l.setStyle(l===fvSel?fvSelStyle():fvStyle()); map.closeTooltip(fvTip); });
+ fokVedett.on('click',e=>selectFv(e.layer,d,e.latlng));
+ const el=$('fvMeta'); if(el && d.importalva) el.textContent=` (${d.rows.length.toLocaleString('hu-HU')} részlet, letöltve: ${dt(d.importalva)})`;
+}
+window.ERDO._onFv=buildFv;
+map.on('overlayadd',e=>{
+ if(e.layer!==fokVedett || fvLoaded || fvLoading) return;
+ if(window.ERDO.fv){ buildFv(window.ERDO.fv); return; }
+ fvLoading=true;
+ const s=document.createElement('script'); s.src='data/fokozottan-vedett.js';
+ s.onerror=()=>{ fvLoading=false; map.removeLayer(fokVedett); };
+ document.head.appendChild(s);
+});
+map.on('overlayremove',e=>{
+ if(e.layer!==fokVedett) return;
+ map.closeTooltip(fvTip);
+ if(fvSel && pop){ const old=pop; pop=null; map.closePopup(old); }
+ clearFvSel();
+});
 function select(f,zoom,ll){
  const old=pop; pop=null; if(old) map.closePopup(old);   // pop=null előbb, hogy a popupclose ne a most kijelöltet szüntesse meg
+ clearFvSel();
  if(selected && selected!==f) selected.layer.setStyle(style(selected));
  selected=f; f.layer.setStyle({weight:4,color:'#111'}); f.layer.bringToFront();
  if(mq.matches) setState('peek');
@@ -435,7 +498,7 @@ function select(f,zoom,ll){
 function deselect(){
  if(selected){ selected.layer.setStyle(style(selected)); selected=null; document.querySelectorAll('.item.sel').forEach(b=>b.classList.remove('sel')); }
 }
-map.on('popupclose',e=>{ if(e.popup===pop){ pop=null; deselect(); } });
+map.on('popupclose',e=>{ if(e.popup===pop){ pop=null; deselect(); clearFvSel(); } });
 
 const $ = id => document.getElementById(id);
 function baseFilter(f){ const q=$('q').value.trim().toLowerCase().replace(/\s+/g,' ');
@@ -446,7 +509,10 @@ const visible = () => F.filter(f=>baseFilter(f) && !offModes.has(f.haszn));
 function updateLabels(){ labels.clearLayers(); if(map.getZoom()<14) return; const b=map.getBounds();
  visible().forEach(f=>{ if(b.intersects(f.layer.getBounds())) labels.addLayer(f.label); }); }
 map.on('zoomend moveend',updateLabels);
-map.on('zoomend',()=>F.forEach(f=>f.layer.setStyle(Object.assign(style(f), selected===f?{weight:4,color:'#111'}:{}))));
+map.on('zoomend',()=>{
+ F.forEach(f=>f.layer.setStyle(Object.assign(style(f), selected===f?{weight:4,color:'#111'}:{})));
+ if(fvLoaded && map.hasLayer(fokVedett)){ const st=fvStyle(); fokVedett.eachLayer(l=>l.setStyle(l===fvSel?fvSelStyle():st)); }
+});
 
 // Szűrők felépítése
 $('sources').innerHTML = SRC.map(s=>`<label><input type="checkbox" checked data-s="${esc(s.id)}"><span>${esc(s.nev)}<a href="${esc(s.url)}" target="_blank" rel="noopener">forrás</a></span><span class="n" data-sn="${esc(s.id)}"></span></label>`).join('');
@@ -468,7 +534,7 @@ $('srcList').innerHTML = SRC.map(s=>{ const fs=F.filter(f=>f.src===s), g=fs.filt
  return `<li><b>${esc(s.nev)}</b> · <span class="meta">${s.rows.length-g} erdőrészlet${g?`, további ${g} azóta lekerült a forrásból`:''}${e?` · ${e} megerősítetten elvégezve`:''}</span><br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a><br>
  <span class="meta"><span>Közzétéve: ${dt(s.kozzetett)||'nincs megadva'}</span> · <span>Letöltve és importálva: ${dt(s.importalva)}</span></span></li>`; }).join('') +
  `<li><b>NÉBIH Erdőtérkép</b><br><a href="https://erdoterkep.nebih.gov.hu/" target="_blank" rel="noopener">https://erdoterkep.nebih.gov.hu/</a><br>
- <span class="meta">Részlethatárok, terület, védettség, Natura 2000, rendeltetés; élő WMS-réteg</span></li>` +
+ <span class="meta">Részlethatárok, terület, védettség, Natura 2000, rendeltetés; fokozottan védett erdőrészletek rétege<span id="fvMeta"></span>; élő WMS-réteg</span></li>` +
  `<li><b>Turistautak (OpenStreetMap.hu)</b><br><a href="https://turistautak.openstreetmap.hu/" target="_blank" rel="noopener">https://turistautak.openstreetmap.hu/</a><br>
  <span class="meta">Jelzett turistautak csemperétege (© OpenStreetMap közreműködők, ODbL; render: Dömcsi)</span></li>`;
 // Fogalomtár: alapfogalmak, majd a térképen látható csoportok és módok (nevek, leírások a GROUPS / MODES tömbből)

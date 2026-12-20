@@ -15,10 +15,15 @@ for (const [, tag, url] of html.matchAll(/<(script|link)\b[^>]*?\b(?:src|href)="
   err(`index.html: külső ${tag === 'script' ? 'script' : 'stílus/erőforrás'} (${url}) – tedd a vendor/ mappába`);
 for (const [, url] of html.matchAll(/url\(\s*["']?(https?:\/\/[^"')]+)/g)) err(`index.html: külső CSS-erőforrás (${url})`);
 
-const STATUS_FILE = 'data/allapotok.js';   // kézzel vezetett állapotjelzések, nem forrásfájl
+const STATUS_FILE = 'data/allapotok.js';          // kézzel vezetett állapotjelzések, nem forrásfájl
+const FV_FILE = 'data/fokozottan-vedett.js';      // országos fokozottan védett réteg: csak bekapcsoláskor töltődik be
 const referencedAll = [...html.matchAll(/<script src="(data\/[^"]+\.js)"><\/script>/g)].map(m => m[1]);
 const onDisk = readdirSync('data').filter(f => f.endsWith('.js')).map(f => 'data/' + f);
-for (const f of onDisk) if (!referencedAll.includes(f)) err(`${f} nincs betöltve az index.html-ben`);
+for (const f of onDisk) if (f !== FV_FILE && !referencedAll.includes(f)) err(`${f} nincs betöltve az index.html-ben`);
+if (onDisk.includes(FV_FILE)) {
+  if (referencedAll.includes(FV_FILE)) err(`${FV_FILE}: ne fix <script>-ként töltsd be, csak a réteg bekapcsolásakor`);
+  if (!html.includes(`'${FV_FILE}'`)) err(`${FV_FILE} nincs hivatkozva az index.html-ben`);
+}
 for (const f of referencedAll) if (!onDisk.includes(f)) err(`az index.html olyan fájlt tölt be, ami nincs meg: ${f}`);
 if (referencedAll.includes(STATUS_FILE) && referencedAll.indexOf(STATUS_FILE) !== referencedAll.length - 1)
   err(`index.html: a ${STATUS_FILE} a forrásfájlok után töltődjön be`);
@@ -142,6 +147,49 @@ if (onDisk.includes(STATUS_FILE)) {
       if (row) { if (seenRows.has(row)) err(`${R}: ugyanarra a részletre (${row[0]}) már van jelzés`); seenRows.add(row); }
     });
     console.log(`✓ ${STATUS_FILE}: ${list.length} állapotjelzés`);
+  }
+}
+
+// 5. országos fokozottan védett erdőrészletek (data/fokozottan-vedett.js)
+if (onDisk.includes(FV_FILE)) {
+  let fv = null;
+  const erdoStub = { fokozottanVedett: d => { fv = d; } };
+  try { vm.runInNewContext(readFileSync(FV_FILE, 'utf8'), { window: { ERDO: erdoStub }, ERDO: erdoStub }, { filename: FV_FILE }); }
+  catch (e) { err(`${FV_FILE}: JavaScript-hiba: ${e.message}`); }
+  if (!fv || typeof fv !== 'object') err(`${FV_FILE}: egy window.ERDO.fokozottanVedett({...}) hívást várok`);
+  else {
+    if (!isDate(fv.importalva)) err(`${FV_FILE}: az importalva nem ÉÉÉÉ-HH-NN dátum: ${fv.importalva}`);
+    const DICTS = ['heg', 'korzet', 'taj', 'tulf', 'rend1', 'rend2', 'rend3', 'fati'];
+    for (const k of DICTS) {
+      if (!Array.isArray(fv[k]) || !fv[k].length || !fv[k].every(v => typeof v === 'string'))
+        err(`${FV_FILE}: hibás vagy üres szótár: ${k}`);
+    }
+    if (!Array.isArray(fv.rows) || !fv.rows.length) err(`${FV_FILE}: üres vagy hiányzó rows`);
+    else {
+      fv.rows.forEach((r, i) => {
+        const R = `${FV_FILE} #${i + 1}`;
+        if (!Array.isArray(r) || r.length !== 11) { err(`${R}: 11 elemű tömböt várok`); return; }
+        const [hegI, reszlet, ter, korzetI, tajI, tulfI, r1I, r2I, r3I, fatiI, g] = r;
+        const idxChecks = [[hegI, 'heg'], [korzetI, 'korzet'], [tajI, 'taj'], [tulfI, 'tulf'], [r1I, 'rend1'], [r2I, 'rend2'], [r3I, 'rend3'], [fatiI, 'fati']];
+        for (const [idx, dk] of idxChecks) {
+          if (!Number.isInteger(idx) || idx < 0 || !Array.isArray(fv[dk]) || idx >= fv[dk].length)
+            err(`${R}: érvénytelen ${dk}-index: ${idx}`);
+        }
+        if (typeof reszlet !== 'string' || !/^\d+\/[A-ZÁÉÍÓÖŐÚÜŰ0-9 ]+$/.test(reszlet))
+          err(`${R}: hibás részletjel: ${reszlet}`);
+        if (!(typeof ter === 'number' && ter > 0 && ter < 2000)) err(`${R}: gyanús terület: ${ter}`);
+        if (!Array.isArray(g) || !g.length) { err(`${R}: hiányzó geometria`); return; }
+        for (const poly of g) for (const ring of poly) {
+          let pts; try { pts = decode(ring); } catch (e) { err(`${R}: hibás polyline: ${e.message}`); continue; }
+          if (pts.length < 4) err(`${R}: túl kevés pontú gyűrű (${pts.length})`);
+          const [a, b] = [pts[0], pts[pts.length - 1]];
+          if (a[0] !== b[0] || a[1] !== b[1]) err(`${R}: nem zárt gyűrű`);
+          if (pts.some(([la, lo]) => la < HU.latMin || la > HU.latMax || lo < HU.lngMin || lo > HU.lngMax))
+            err(`${R}: Magyarországon kívüli koordináta`);
+        }
+      });
+      console.log(`✓ ${FV_FILE}: ${fv.rows.length} fokozottan védett erdőrészlet`);
+    }
   }
 }
 
