@@ -12,8 +12,8 @@ Háttér: a Telex 2026. 11. 23-i cikke szerint minden erdőgazdaság másképp (
 |---|---|---|---|
 | Budapesti Erdőgazdaság Zrt. | [Hátralévő fakitermelési tevékenységek, 2026](https://www.bp-erdo.hu/hu/2026-november-25) | PDF-táblázat (erdőrészlet, fahasználat, érintett terület, védettség, Natura 2000) | 218 (+11 lekerült) |
 | Vérteserdő Zrt. | [Aktuális tevékenységeink](https://verteserdo.hu/aktualis-tevekenysegeink/) | Google Saját térkép (KML: folyamatban lévő munkák, várható befejezéssel) és PDF-táblázat (a még el nem kezdett, tervezett munkák is) | 172 (+38 lekerült) |
-| Mecsekerdő Zrt. | [Erdőkezelésünk](https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/) | Nyilvános Power BI-jelentés (ütemezett hónapok, részlethatárok WKT-ként) | 126 (+82 lekerült) |
-| Egererdő Zrt. | [Fahasználatok helyei](https://www.google.com/maps/d/viewer?mid=1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao) | Google Saját térkép (KML, csak pontok), érintett terület és fatömeg | 90 (+13 lekerült) |
+| Mecsekerdő Zrt. | [Erdőkezelésünk](https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/) | Nyilvános Power BI-jelentés (ütemezett hónapok, részlethatárok WKT-ként) | 141 (+76 lekerült) |
+| Egererdő Zrt. | [Fahasználatok helyei](https://www.google.com/maps/d/viewer?mid=1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao) | Google Saját térkép (KML, csak pontok), érintett terület és fatömeg | 92 (+25 lekerült) |
 | Bakonyerdő Zrt. | [2026 évi visszalévő fakitermelések közzététele](https://bakonyerdo.hu/node/1124) | PDF-táblázat (erdőrészlet, érintett és redukált terület, fahasználat, védettség, Natura 2000, megjegyzés), a módok saját értelmezésével | 510 |
 | Gyulaj Erdészeti és Vadászati Zrt. | [2026. évi folyamatban lévő és tervezett fakitermelések](https://gyulajzrt.hu/gyulaj_erdeszeti_es_vadaszati_zrt_2026_evi_folyamatban_levo_es_tervezett_fakitermelesei) | PDF-táblázat (erdőrészlet, érintett terület, NÉBIH-kód, védettség, Natura 2000) | 48 |
 | Ipoly Erdő Zrt. | [Fakitermelés, fatermékek](https://www.ipolyerdo.hu/fatermekek) | PDF-táblázat (erdészet, erdőrészlet, érintett terület, fahasználat, védettség, Natura 2000) | 353 |
@@ -66,7 +66,7 @@ Az ellenőrzés hibát jelez, ha egy jelzés nem illeszkedik egyik részletre se
 
 ## Importálási napló
 
-Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A frissítések erdőrészletenkénti változáslistája a [docs/frissitesek](docs/frissitesek/) mappában van (2026-12-09: [változások](docs/frissitesek/2026-12-09.md)). A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
+Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A frissítések erdőrészletenkénti változáslistája a [docs/frissitesek](docs/frissitesek/) mappában van (2026-12-09: [változások](docs/frissitesek/2026-12-09.md), 2026-12-24: [változások](docs/frissitesek/2026-12-24.md)). A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
 
 | Importálva | Erdőgazdaság | Forrás közzététele | Részletek | Megjegyzés |
 |---|---|---|---|---|
@@ -95,6 +95,8 @@ Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<for
 | 2026-12-11 | Szombathelyi Erdészeti Zrt. | – | 121 | első import (PDF; a Google Saját térképpel összevetve azonos 121 részlet) |
 | 2026-12-11 | VERGA Veszprémi Erdőgazdaság Zrt. | 2026-11-25 | 108 | első import (PDF) |
 | 2026-12-11 | Zalaerdő Erdészeti Zrt. | – | 378 | első import (PDF) |
+| 2026-12-24 | Mecsekerdő Zrt. | 2026-12-20 | 141 (+76 lekerült) | változatlan formátum; minden részlet decemberre ütemezve; 9 új, 6 újra megjelent, 126 változatlan |
+| 2026-12-24 | Egererdő Zrt. | – | 92 (+25 lekerült) | változatlan formátum; 14 új, 78 változatlan, 12 lekerült |
 
 A részlethatárokat, a területet, a védettséget, a Natura 2000-es státuszt és a rendeltetést a [NÉBIH Erdőtérkép](https://erdoterkep.nebih.gov.hu/) nyilvános GeoServer WFS-éből (`nebih:KUL_RESZLET_VW`) kértem le, mindig az importálás napján. A Vérteserdő folyamatban lévő munkáinál a saját KML-jük, a Mecsekerdőnél a Power BI-modelljük geometriája szerepel. A BP Erdőnél, az Egererdőnél (amelynek térképén csak pontok vannak), a Vérteserdő tervezett (PDF-ből származó) részleteinél és a 2026. 12. 09-én felvett hét PDF-forrásnál a NÉBIH részlethatára.
 
@@ -107,12 +109,12 @@ Ismert eltérések (a 2026. 12. 09-i import szerint; a lekerült részletekre a 
 - Vérteserdő: a forrás védettsége és Natura 2000-es státusza a többi 170 részletnél egyezik a NÉBIH-hel. A közölt „Teljes terület” 18 részletnél eltér a NÉBIH-étől, jellemzően néhány tized hektárral. Kiugró: „Pusztavám 31 E” 5,56 ha (NÉBIH: 3,68 ha), „Csép 5 B” 19,28 ha (NÉBIH: 17,79 ha), „Vérteskethely 12 D” 9,91 ha (NÉBIH: 8,53 ha). A térkép a NÉBIH területét mutatja.
 - Vérteserdő: a KML-ben csak a folyamatban lévő munkák vannak; a PDF ugyanezt a 95 részletet azonos dátumokkal közli, és mellettük még 77 tervezettet. A tervezetteknél nincs várható befejezés.
 - Mecsekerdő: a forrás védettsége és Natura 2000-es státusza mind a 126 részletnél egyezik a NÉBIH-hel. A Power BI-ban közölt részletterület 13 részletnél (Adorjás, Beremend, Besence, Cún, Hirics, Kisszentmárton, Páprád, Vajszló) eltér a NÉBIH-étől, legfeljebb 0,41 ha-ral. A 2026. 11. 23-i importban kiugró volt a „Páprád 40 C” (a forrás 5,64 ha-t írt, a NÉBIH és a közölt határvonal is 2,92 ha-t); ez a részlet azóta lekerült. A térkép a NÉBIH területét mutatja.
-- Mecsekerdő: az ütemezésben a „Terv állapota” mind a 126 részletnél „Engedélyezett”. Ez a felugró ablakban látszik.
+- Mecsekerdő: az ütemezésben a „Terv állapota” mind a 141 részletnél „Engedélyezett”. Ez a felugró ablakban látszik.
 - Mecsekerdő: a lista egyéb részleteket is tartalmaz (utak, nyiladékok, vízfolyások: „Bogdása 23 NY 1”, „Marócsa 13 VI” stb.). Ezek a NÉBIH-ben is megvannak, ezért felkerültek.
-- Egererdő: a védettség („nem védett / védett / fokozottan védett terület”) és a Natura 2000-es státusz mind a 90 részletnél egyezik a NÉBIH-hel. A pontok 4 részletnél (Erdőkövesd 9 G, Fedémes 10 A, Nagyvisnyó 46 E, Mátramindszent 4 F) a NÉBIH-poligonon kívül, de attól legfeljebb 31 m-re esnek, mert a koordináták három tizedesre vannak kerekítve.
-- Egererdő: az érintett terület 3 részletnél nagyobb, mint a részlet NÉBIH-területe: „Nagyvisnyó 14 C” 12,69 ha (NÉBIH: 5,11 ha; a pont a részleten belül van), „Arló 42 G” 10 ha (NÉBIH: 9,42 ha) és „Szentdomonkos 8 B” 16,26 ha (NÉBIH: 16,25 ha). Az utóbbi kettő valószínűleg kerekítés.
+- Egererdő: a védettség („nem védett / védett / fokozottan védett terület”) és a Natura 2000-es státusz mind a 92 részletnél egyezik a NÉBIH-hel. A pontok 4 részletnél (Erdőkövesd 9 G, Fedémes 10 A, Nagyvisnyó 46 E, Mátramindszent 4 F) a NÉBIH-poligonon kívül, de attól legfeljebb 31 m-re esnek, mert a koordináták három tizedesre vannak kerekítve.
+- Egererdő: az érintett terület 2 részletnél nagyobb, mint a részlet NÉBIH-területe: „Nagyvisnyó 14 C” 12,69 ha (NÉBIH: 5,11 ha; a pont a részleten belül van) és „Arló 42 G” 10 ha (NÉBIH: 9,42 ha; a korábbi „Szentdomonkos 8 B” lekerült).
 - Egererdő: „Nagyvisnyó 48 C 1” a NÉBIH-ben „48/C 1”, a lekerült „Gyöngyöspata 19 B2” „19/B 2” alakban szerepel. Az alrészleteket a `nebih-export.js` így keresi. Négy új részlet nevét „Recsk 8/F” alakban közlik; a `mymaps-kml-export.js` ezeket „Recsk 8 F” alakra hozza.
-- Egererdő: a fatömeg 25 részletnél (Pétervásárai és Egri Erdészet) nettó, 65-nél bruttó köbméterben van megadva.
+- Egererdő: a fatömeg 25 részletnél (Pétervásárai és Egri Erdészet) nettó, 67-nél bruttó köbméterben van megadva.
 - Helyi védettség: a NÉBIH Erdőtérkép nyilvános rétegében nincs külön kategóriája, a helyi védett részletek ott „Védett természeti terület”-ként szerepelnek. A forrás „helyi védett” értéke a felugró ablakban látszik (Ipoly Erdő 9, Bakonyerdő 3, KAEG 5 részlet). Kivétel: „Alsópetény 13 D” (Ipoly Erdő) a NÉBIH szerint nem védett.
 - Több fahasználati mód egy részleten: a KAEG (Halászi 8 F, Dunasziget 20 C), az Ipoly Erdő (Varsány 11 F, Felsőtold 3 A), a Bakonyerdő (Kup 19 B), a Pilisi Parkerdő (Bajna 21 A, Kerepes 10 G) a SEFAG (Nagyatád 11 A) és az Északerdő (Bükkszentkereszt 12 B; Miskolc 46 Q, 86 K, 87 H) egy részletre több módot is közöl. A térkép a fokozottabb fakitermelést mutatja, a többi mód a felugró ablak megjegyzésében szerepel (l. a [fogalomtár](docs/fahasznalati-modok.md) leképezésének 15. pontját).
 - Bakonyerdő: a forrás védettsége és Natura 2000-es státusza (a helyi védettség kivételével) mind az 510 részletnél egyezik a NÉBIH-hel. A közölt részletterület 11 részletnél eltér, kiugró: „Balatonszőlős 11 B” 16,81 ha (NÉBIH: 15,47 ha), „Veszprémfajsz 2 C” 16,87 ha (NÉBIH: 15,77 ha).
