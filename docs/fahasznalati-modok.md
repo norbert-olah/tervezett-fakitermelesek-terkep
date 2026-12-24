@@ -93,6 +93,8 @@ Ha egy forrás elnevezése nem feleltethető meg egyértelműen egy hatósági k
 | `BIZ-SZA` | szerkezetátalakítás | TRV, FVB/FVV, ET | Vérteserdő `SZA` (felkészülésként); a BP Erdő 2026. 11. 17-i listája |
 | `BIZ-FEKVO` | fekvő fa felkészítése | FFK, FGÁ, EÜ | Pilisi Parkerdő, SEFAG „Fekvő fa felkészítése”; Bakonyerdő „Haszonvétel - Fekvő fa felkészítés”; KAEG „fekvő fa és gally gyűjtése”; l. a leképezés 11. pontját |
 | `BIZ-FV` | fokozatos felújítóvágás (bontás vagy végvágás) | FVB, FVV | Északerdő „fokozatos felújítóvágás”; l. a leképezés 16. pontját |
+| `BIZ-VEGH` | véghasználat (nem részletezett) | TRV, FVB, FVV, SZV | KEFAG 2027-es térkép „véghasználatok” (`Ffakitermeles`); l. a leképezés 18. pontját |
+| `BIZ-EGYEB` | egyéb fahasználat (nem véghasználat) | TI, TKGY, NFGY, HGY, KGH, EÜ, ET | KEFAG 2027-es térkép „egyéb fahasználatok” (`Efakitermeles`); l. a leképezés 18. pontját |
 
 A források saját magyarázatainak átnézése, és a bizonytalan esetek tisztázása: #20.
 
@@ -201,8 +203,9 @@ Az „Előfordulás” oszlop a 2026. 12. 09-i import részletszáma (a forrásb
 | KASZÓ | Tisztítás, Törzskiválasztó gyérítés, Növedékfokozó gyérítés, Tarvágás | TI, TKGY, NFGY, TRV | 14, 18, 12, 12 | a hivatalos nevek (2026. 12. 11-i import) |
 | KASZÓ | Fokozatos felújítóvágás bontóvágása, Fokozatos felújítóvágás végvágása | FVB, FVV | 8, 1 | l. 9. |
 | KASZÓ | Egészségügyi termelés | EÜ | 1 | rövidített név, l. 6. |
-| KEFAG | tisztítás, törzskiválasztó gyérítés, növedékfokozó gyérítés, tarvágás, egyéb termelés | TI, TKGY, NFGY, TRV, ET | 18, 20, 5, 105, 6 | a hivatalos nevek (2026. 12. 11-i import) |
-| KEFAG | egészségügyi termelés | EÜ | 4 | rövidített név, l. 6. |
+| KEFAG | tisztítás, törzskiválasztó gyérítés, növedékfokozó gyérítés, tarvágás, egyéb termelés | TI, TKGY, NFGY, TRV, ET | 18, 20, 5, 105, 6 | a hivatalos nevek (2026. 12. 11-i import, 2026-os PDF) |
+| KEFAG | egészségügyi termelés | EÜ | 4 | rövidített név, l. 6. (2026-os PDF) |
+| KEFAG | véghasználatok (`Ffakitermeles`), egyéb fahasználatok (`Efakitermeles`) | `BIZ-VEGH`, `BIZ-EGYEB` (bizonytalan) | 26, 44 | 2027-es Google Saját térkép (védett és Natura 2000 területek), 2026. 12. 24-i import, l. 18. |
 | NEFAG | Tisztítás, Tarvágás, Egyéb termelés | TI, TRV, ET | 79, 94, 22 | a hivatalos nevek (2026. 12. 11-i import) |
 | NEFAG | Törzs kiválasztó gyérítés, Növedék fokozó gyérítés | TKGY, NFGY | 99, 24 | különírt alakok |
 | NEFAG | Egészségügyi gyérítés | EÜ | 8 | l. 17.; 6 részletnél a TRV mellett mellékmódként |
@@ -238,6 +241,7 @@ Az „Előfordulás” oszlop a 2026. 12. 09-i import részletszáma (a forrásb
 15. **Több fahasználati móddal szereplő részletek.** Néhány forrás (KAEG, Ipoly Erdő, Bakonyerdő, Pilisi Parkerdő, SEFAG, Északerdő) egy erdőrészletet több sorban, több fahasználati móddal is közöl. A térképen részletenként egy sor van: a fő mód a fokozottabb fakitermelés (TRV, FVV, FVB, SZV, a bizonytalan véghasználatok, EÜ, KGH, NFGY, TKGY, TI, HGY, ET, VÁT, haszonvételek, `BIZ-FEKVO` sorrendben), azonos módnál a nagyobb érintett területű sor. A többi mód a felugró ablak „Megjegyzés” mezőjében szerepel: „A forrás több fahasználati módot jelöl meg erre az erdőrészletre. A többi: …”. Az azonos móddal ismétlődő sorok egy sorba vonódnak (`tools/pdf-table-export.mjs`, `tobbMod`).
 16. **„fokozatos felújítóvágás” (Északerdő) → `BIZ-FV`.** Az Evt. 71. § (1) d) pontja a fokozatos felújítóvágást egy módként sorolja fel, a NÉBIH bejelentési kódlistája viszont két lépésre bontja: bontó vágás (FVB) és végvágás (FVV). A térképen a kettő más csoportba kerül (FVB után egy ideig még idős fák állnak, FVV után csak fiatalos marad). Az Északerdő PDF-je csak a mód nevét adja meg, a cikk magyarázata pedig kifejezetten mindkét lépést ide sorolja („ideértve … az idős állomány … végvágását is”). Ezért egyik kód sem választható, a térkép bizonytalan besorolásként mutatja. A rangsorban (l. 15.) az FVV és az FVB közé kerül. Ha a forrás lépésenként is közli, a sorok átírandók FVB-re, illetve FVV-re.
 17. **„Egészségügyi gyérítés” (NEFAG) = EÜ.** A NÉBIH kódlistája nem ismer „egészségügyi gyérítés” módot; a NEFAG listájában más egészségügyi jellegű mód nem szerepel, így az egészségügyi fakitermelés (EÜ) helyi/köznyelvi megnevezése. A felugró ablakban az eredeti elnevezés is megjelenik.
+18. **„véghasználatok” (`Ffakitermeles`) → `BIZ-VEGH` és „egyéb fahasználatok” (`Efakitermeles`) → `BIZ-EGYEB` (KEFAG, 2027-es térkép).** A KEFAG 2027-es Google Saját térképe a védett és Natura 2000 területekre tervezett beavatkozásokat erdőrészlet-nevek és pontos fakitermelési módok nélkül, két fakitermelési gyűjtőrétegben (és az erdősítések rétegében) közli. A „véghasználatok” az Evt. 5. § 25. pontja szerint magában foglalhatja a tarvágást (TRV), a fokozatos felújítóvágást (FVB, FVV) és a szálalóvágást (SZV); az „egyéb fahasználatok” a véghasználatoktól elkülönített gyűjtőkategória (tisztítás, gyérítések, KGH, EÜ, ET – nem azonos az ET „egyéb termelés” hatósági kóddal). Amíg részletesebb, módokat tartalmazó 2027-es lista nem jelenik meg, mindkettő bizonytalan besorolásként szerepel.
 
 ## Csoportosítás és színek
 
@@ -253,7 +257,7 @@ Döntések (#11), a térképen így jelennek meg a módok (`GROUPS` és `MODES` 
 | Az idős erdő fokozatosan eltűnik | SZV, FVB | egy ideig idős fák, alattuk fiatal erdő |
 | Az idős erdő eltűnik | FVV, TRV | fiatalos vagy beerdősítendő vágásterület |
 | Egyéb | EÜ, ET, VÁT, haszonvételi módok (ÁP, BEFÁP, FFK, FGÁ, CSK, TK) | esetenként változó, ezért nincs erősség szerinti sorrend |
-| Bizonytalan besorolás | BIZ-BONT, BIZ-SZA, BIZ-FV, BIZ-FEKVO, és minden ismeretlen kód | a forrásból nem állapítható meg |
+| Bizonytalan besorolás | BIZ-BONT, BIZ-EGYEB, BIZ-SZA, BIZ-VEGH, BIZ-FV, BIZ-FEKVO, és minden ismeretlen kód | a forrásból nem állapítható meg |
 
 A csoporton belüli sorrend a térkép saját, közelítő sorrendje, nem jogszabályi rangsor. Az első csoportban nagyjából a kivett fák mérete szerint halad (fiatal → idős állomány), a haszonvételi gyérítés a legkisebb erélyű (legfeljebb 5% záródáscsökkenés). A második csoportban a szálalóvágás az elnyújtottabb (30 évnél hosszabb), a bontóvágás legfeljebb 30 év. A harmadikban a végvágás az utolsó lépés, a tarvágás egyszerre termeli ki az egész állományt.
 
@@ -282,6 +286,8 @@ A színminta újragenerálása: `python3 tools/szinminta.py index.html docs/img/
 | NFGY | `#2171b5` | TRV | `#67000d` | haszonvételi módok | `#bcbddc` |
 | KGH | `#08306b` | BIZ-BONT | `#fff2a8`, körvonal `#b8a040` | ismeretlen kód | `#969696` |
 | | | BIZ-SZA | `#ffe14d`, körvonal `#9c7f00` | | |
+| | | BIZ-EGYEB | `#ede07a`, körvonal `#94842a` | | |
+| | | BIZ-VEGH | `#e6be00`, körvonal `#8a6f00` | | |
 | | | BIZ-FV | `#d4ad00`, körvonal `#7a6400` | | |
 | | | BIZ-FEKVO | `#a88a00`, körvonal `#5c4b00` | | |
 
@@ -300,3 +306,4 @@ A színminta újragenerálása: `python3 tools/szinminta.py index.html docs/img/
 - Vérteserdő `BO`: a honlapjuk alapján sem dönthető el, hogy FVB vagy SZV; csak akkor kell tisztázni, ha előfordul.
 - „Fekvő fa felkészítése” (Pilisi Parkerdő, SEFAG, Bakonyerdő), „fekvő fa és gally gyűjtése” (KAEG): FFK, FGÁ vagy EÜ? A forrásoktól vagy a NÉBIH-től kérdezhető meg, milyen kóddal jelentik (#34).
 - „fokozatos felújítóvágás” (Északerdő): részletenként FVB vagy FVV? A forrástól kérdezhető meg.
+- „véghasználatok” és „egyéb fahasználatok” (KEFAG 2027-es térkép): ha megjelenik a 2027-es részletes lista, a `BIZ-VEGH` és `BIZ-EGYEB` sorok átírandók a pontos NÉBIH-kódokra.

@@ -9,7 +9,8 @@ warnings.filterwarnings('ignore')
 from PIL import Image, ImageDraw, ImageFont
 from colorspacious import cspace_convert
 html=open(sys.argv[1],encoding='utf8').read(); out=sys.argv[2]
-G=[(m[0],m[1]) for m in re.findall(r"^ \{k:'([^']+)', n:'([^']+)',",html,re.M)]
+gm=re.search(r"const GROUPS = \[(.*?)\];",html,re.S)
+G=[(m[0],m[1]) for m in re.findall(r"^ \{k:'([^']+)', n:'([^']+)',",gm.group(1) if gm else html,re.M)]
 M=re.findall(r"\{k:'([^']+)', g:'([^']+)', n:'([^']+)', c:'(#[0-9a-f]{6})'(?:, lc:'(#[0-9a-f]{6})')?",html)
 DASH={'egy':(3,5),'biz':(10,6)}
 import os
@@ -28,7 +29,7 @@ for gk,gn in G:
     rows.append(('g',gn))
     for k,g,n,c,lc in ms: rows.append(('m',(k,g,n,c,lc)))
     if hv: rows.append(('m',(', '.join(m[0] for m in hv),gk,'haszonvételi módok',hv[0][3],hv[0][4])))
-NW,SW,RH,HH,TOP=380,120,40,34,46
+NW,SW,RH,HH,TOP=435,120,40,34,46
 W=NW+SW*len(cols)+20; H=TOP+sum(HH if r[0]=='g' else RH for r in rows)+16
 im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 for i,(lab,_,_) in enumerate(cols): d.text((NW+i*SW+SW/2,18),lab,font=fs,fill=(80,90,85),anchor='mm')
