@@ -53,7 +53,8 @@ const kept = src.rows.filter(r => !freshNames.has(norm(r[0]))).map(r => {
 const rows = [...fresh, ...kept];
 
 const start = text.indexOf('"rows": [');
-const end = text.lastIndexOf(']});');
+const endM = text.match(/\]\s*\}\);\s*$/);
+const end = endM ? endM.index : -1;
 if (start < 0 || end < start) { console.error(`HIBA: nem találom a "rows" tömböt: ${file}`); process.exit(1); }
 const nl = text.includes('\r\n') ? '\r\n' : '\n';   // a fájl saját sorvégeit tartja meg
 writeFileSync(file, text.slice(0, start) + '"rows": [' + nl + rows.map(r => JSON.stringify(r)).join(',' + nl) + nl + text.slice(end));

@@ -18,7 +18,7 @@ Az utolsó három oszlop opcionális (üres érték esetén `–`), a dátumok f
 | 8. | Ipoly Erdő Zrt. | https://www.ipolyerdo.hu | https://www.ipolyerdo.hu/fatermekek | 2026-11-25 | 2026-12-09 |
 | 9. | KAEG Kisalföldi Erdőgazdaság Zrt. | https://www.kaeg.hu | https://www.kaeg.hu/page219.html | 2026-12-04 | 2026-12-09 |
 | 10. | KASZÓ Erdőgazdaság Zrt. | https://www.kaszort.hu | https://www.kaszort.hu/erdogazdalkodas | – | 2026-12-11 |
-| 11. | KEFAG Kiskunsági Erdészeti és Faipari Zrt. | https://www.kefag.hu | https://www.kefag.hu/index.php/tajekoztatok | – | 2026-12-11 |
+| 11. | KEFAG Kiskunsági Erdészeti és Faipari Zrt. | https://www.kefag.hu | https://www.kefag.hu/index.php/tajekoztatok | – | 2026-12-24 |
 | 12. | Mecsekerdő Zrt. | https://www.mecsekerdo.hu | https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/ | 2026-12-20 | 2026-12-24 |
 | 13. | NEFAG Nagykunsági Erdészeti és Faipari Zrt. | https://www.nefag.hu | https://www.nefag.hu/2026-evi-fahasznalatok-es-erdositesek/2026-fahasznalat/ | 2026-11-25 | 2026-12-11 |
 | 14. | NYÍRERDŐ Nyírségi Erdészeti Zrt. | https://www.nyirerdo.hu | https://nyirerdo.hu/fakitermelesi-munkak/ | – | 2026-12-11 |
