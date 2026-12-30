@@ -28,5 +28,5 @@ Az utolsó három oszlop opcionális (üres érték esetén `–`), a dátumok f
 | 18. | TAEG Tanulmányi Erdőgazdaság Zrt. | https://www.taegrt.hu | – | – | – |
 | 19. | VADEX Mezőföldi Erdő- és Vadgazdálkodási Zrt. | https://www.vadex.hu | https://vadex.hu/hireink/2026/780-tajekoztatas-a-2026-evi-fakitermelesi-munkakrol | 2026-11-25 | 2026-12-09 |
 | 20. | VERGA Veszprémi Erdőgazdaság Zrt. | https://www.verga.hu | https://www.verga.hu/index.php/erdokezelesi-munkak-a-verga-zrt-teruleten/ | 2026-11-25 | 2026-12-11 |
-| 21. | Vérteserdő Zrt. | https://www.verteserdo.hu | https://verteserdo.hu/aktualis-tevekenysegeink/ | 2026-11-27 | 2026-12-09 |
+| 21. | Vérteserdő Zrt. | https://www.verteserdo.hu | https://verteserdo.hu/aktualis-tevekenysegeink/ | – | 2026-12-30 |
 | 22. | Zalaerdő Erdészeti Zrt. | https://www.zalaerdo.hu | https://www.zalaerdo.hu/hu/zalaerdo-zrt/tajekoztatok/tajekoztatas-erdokezelesi-munkakrol | – | 2026-12-11 |
