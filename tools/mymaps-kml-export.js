@@ -13,8 +13,8 @@
 
 const PRESETS = {
   verteserdo: {
-    mid: '1JqAtCPVt-i4SD440GXcEj0c8-QCJssA',      // a térkép azonosítója (mid=…)
-    folder: 'Állománynevelési_munkák',            // csak ebből a rétegből (üres = mind); a másik réteg az igazgatóságok határa
+    mid: '1q98TUQxTHY6YyxlOcwyXoeGVCGek9N8',      // a térkép azonosítója (mid=…)
+    folder: 'Állománynevelési munkák',            // csak ebből a rétegből (üres = mind); a többi réteg az igazgatóságok határa és az erdőápolási munkák
     fieldHaszn: 'Használati mód',                 // ExtendedData mező: fahasználat
     fieldBefejezes: 'Várható befejezés',          // ExtendedData mező: dátum (vagy null)
     fieldLeiras: 'Állománynevelés leírása',       // ExtendedData mező: a forrás magyarázata a módhoz (vagy null)

@@ -21,11 +21,11 @@ if (!oldRev) { console.error('Használat: node tools/change-report.mjs <régi re
 
 const GONE = 'Lekerült a forrásból', SRCNAME = 'Fahasználat a forrás szerint';
 const read = (rev, f) => rev ? execFileSync('git', ['show', `${rev}:${f}`], { encoding: 'utf8', maxBuffer: 256 << 20 }) : readFileSync(f, 'utf8');
+const STATUS_FILE = 'data/allapotok.js', FV_FILE = 'data/fokozottan-vedett.js';
 const files = rev => (rev ? execFileSync('git', ['ls-tree', '--name-only', rev, 'data/'], { encoding: 'utf8' }) : execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'data/'], { encoding: 'utf8' }))
-  .split('\n').filter(f => /^data\/[^/]+\.js$/.test(f) && f !== STATUS_FILE);
+  .split('\n').filter(f => /^data\/[^/]+\.js$/.test(f) && f !== STATUS_FILE && f !== FV_FILE);
 const load = (rev, f) => { let s; vm.runInNewContext(read(rev, f), { ERDO: { add: x => { s = x; } } }); return s; };
 // kézzel vezetett állapotjelzések (data/allapotok.js); a régi revízióban még hiányozhat
-const STATUS_FILE = 'data/allapotok.js';
 const loadStatus = rev => { let a = [], t;
   try { t = rev ? execFileSync('git', ['show', `${rev}:${STATUS_FILE}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }) : readFileSync(STATUS_FILE, 'utf8'); }
   catch { return a; }   // ebben a revízióban még nincs ilyen fájl

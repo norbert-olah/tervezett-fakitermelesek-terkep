@@ -11,7 +11,7 @@ Háttér: a Telex 2026. 11. 23-i cikke szerint minden erdőgazdaság másképp (
 | Erdőgazdaság | Forrás | Formátum | Részletek |
 |---|---|---|---|
 | Budapesti Erdőgazdaság Zrt. | [Hátralévő fakitermelési tevékenységek, 2026](https://www.bp-erdo.hu/hu/2026-november-25) | PDF-táblázat (erdőrészlet, fahasználat, érintett terület, védettség, Natura 2000) | 218 (+11 lekerült) |
-| Vérteserdő Zrt. | [Aktuális tevékenységeink](https://verteserdo.hu/aktualis-tevekenysegeink/) | Google Saját térkép (KML: folyamatban lévő munkák, várható befejezéssel) és PDF-táblázat (a még el nem kezdett, tervezett munkák is) | 172 (+38 lekerült) |
+| Vérteserdő Zrt. | [Aktuális tevékenységeink](https://verteserdo.hu/aktualis-tevekenysegeink/) | Google Saját térkép (KML: folyamatban lévő munkák, várható befejezéssel) és PDF-táblázat (a még el nem kezdett, tervezett munkák is) | 133 (+93 lekerült) |
 | Mecsekerdő Zrt. | [Erdőkezelésünk](https://mecsekerdo.hu/fenntarthato-gazdalkodas/erdokezelesunk/) | Nyilvános Power BI-jelentés (ütemezett hónapok, részlethatárok WKT-ként) | 141 (+76 lekerült) |
 | Egererdő Zrt. | [Fahasználatok helyei](https://www.google.com/maps/d/viewer?mid=1edFqyqTrWi4-Gdpcgqgje9N7Li-W8Ao) | Google Saját térkép (KML, csak pontok), érintett terület és fatömeg | 92 (+25 lekerült) |
 | Bakonyerdő Zrt. | [2026 évi visszalévő fakitermelések közzététele](https://bakonyerdo.hu/node/1124) | PDF-táblázat (erdőrészlet, érintett és redukált terület, fahasználat, védettség, Natura 2000, megjegyzés), a módok saját értelmezésével | 510 |
@@ -66,7 +66,7 @@ Az ellenőrzés hibát jelez, ha egy jelzés nem illeszkedik egyik részletre se
 
 ## Importálási napló
 
-Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A frissítések erdőrészletenkénti változáslistája a [docs/frissitesek](docs/frissitesek/) mappában van (2026-12-09: [változások](docs/frissitesek/2026-12-09.md), 2026-12-24: [változások](docs/frissitesek/2026-12-24.md)). A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
+Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<forrás>.js` `importalva` mezője is frissül. A frissítések erdőrészletenkénti változáslistája a [docs/frissitesek](docs/frissitesek/) mappában van (2026-12-09: [változások](docs/frissitesek/2026-12-09.md), 2026-12-24: [változások](docs/frissitesek/2026-12-24.md), 2026-12-30: [változások](docs/frissitesek/2026-12-30.md)). A letöltés és az importálás mindig ugyanazon a napon történik, ezért egy dátum tartozik hozzájuk.
 
 | Importálva | Erdőgazdaság | Forrás közzététele | Részletek | Megjegyzés |
 |---|---|---|---|---|
@@ -98,6 +98,7 @@ Minden új forrásnál vagy frissítésnél ide kerül egy sor, és a `data/<for
 | 2026-12-24 | Mecsekerdő Zrt. | 2026-12-20 | 141 (+76 lekerült) | változatlan formátum; minden részlet decemberre ütemezve; 9 új, 6 újra megjelent, 126 változatlan |
 | 2026-12-24 | Egererdő Zrt. | – | 92 (+25 lekerült) | változatlan formátum; 14 új, 78 változatlan, 12 lekerült |
 | 2026-12-24 | KEFAG Kiskunsági Erdészeti és Faipari Zrt. | – | 228 | a 2026-os PDF (158 részlet) változatlan; felkerült a 2027-es, védett és Natura 2000 területekre szóló Google Saját térkép 70 részlete (26 `BIZ-VEGH`, 44 `BIZ-EGYEB`, térbeli egyeztetéssel a NÉBIH Erdőtérkép alapján) |
+| 2026-12-30 | Vérteserdő Zrt. | – | 133 (+93 lekerült) | új Google Saját térkép (`1q98TUQxTHY6YyxlOcwyXoeGVCGek9N8`, rétegnév: „Állománynevelési munkák”, 81 folyamatban lévő részlet, 2027-es befejezésekkel is; a 2026-os PDF változatlan, 25 „Terv” részlet átkerült folyamatban lévőbe, 52 „Terv” megmaradt); 16 új, 49 frissült, 68 változatlan, 55 lekerült |
 
 A részlethatárokat, a területet, a védettséget, a Natura 2000-es státuszt és a rendeltetést a [NÉBIH Erdőtérkép](https://erdoterkep.nebih.gov.hu/) nyilvános GeoServer WFS-éből (`nebih:KUL_RESZLET_VW`) kértem le, mindig az importálás napján. A Vérteserdő folyamatban lévő munkáinál a saját KML-jük, a Mecsekerdőnél a Power BI-modelljük geometriája szerepel. A BP Erdőnél, az Egererdőnél (amelynek térképén csak pontok vannak), a Vérteserdő tervezett (PDF-ből származó) részleteinél és a 2026. 12. 09-én felvett hét PDF-forrásnál a NÉBIH részlethatára.
 
@@ -106,9 +107,8 @@ A forrásspecifikus, a NÉBIH-ben nem szereplő adatok (erdészet, ütemezett h�
 Ismert eltérések (a 2026. 12. 09-i import szerint; a lekerült részletekre a korábbi megállapítások érvényesek):
 - BP Erdő: a forrás védettsége („VÉDETT / NEM VÉDETT”) és Natura 2000-es státusza mind a 218 részletnél egyezik a NÉBIH-hel. A közölt részletterület 4 részletnél eltér: „Süttő 24 A” 3,54 ha (NÉBIH: 35,45 ha) és „Süttő 12 C” 21,47 ha (NÉBIH: 21,74 ha), valószínűleg számjegycsere; „Rétság 45 A” 1,99 ha (NÉBIH: 0,74 ha) és „Rétság 45 D 1” 1,99 ha (NÉBIH: 1,92 ha). A térkép a NÉBIH területét mutatja.
 - Vérteserdő: a „Hánta” néven közölt részletek a NÉBIH-ben „Kisbér-Hánta” néven szerepelnek.
-- Vérteserdő: „Császár 29 C” (a NÉBIH-ben 29/A, B, D, F, G van) és „Komárom 12 E” (a NÉBIH-ben 12/A, B, C, NY, TI van) a NÉBIH-ben nem található. Mindkettő a KML-ből, saját határvonallal került fel, de terület- és védettségi adat nincs hozzájuk.
-- Vérteserdő: a forrás védettsége és Natura 2000-es státusza a többi 170 részletnél egyezik a NÉBIH-hel. A közölt „Teljes terület” 18 részletnél eltér a NÉBIH-étől, jellemzően néhány tized hektárral. Kiugró: „Pusztavám 31 E” 5,56 ha (NÉBIH: 3,68 ha), „Csép 5 B” 19,28 ha (NÉBIH: 17,79 ha), „Vérteskethely 12 D” 9,91 ha (NÉBIH: 8,53 ha). A térkép a NÉBIH területét mutatja.
-- Vérteserdő: a KML-ben csak a folyamatban lévő munkák vannak; a PDF ugyanezt a 95 részletet azonos dátumokkal közli, és mellettük még 77 tervezettet. A tervezetteknél nincs várható befejezés.
+- Vérteserdő: a 2026. 12. 30-i új KML-ben mind a 81 folyamatban lévő részlet megvan a NÉBIH-ben, a védettség, a Natura 2000-es státusz és a „Teljes terület” mindegyiknél egyezik a NÉBIH-hel. A korábban nem található „Császár 29 C” és „Komárom 12 E” lekerült a forrásból (saját KML-határvonallal, NÉBIH-adat nélkül maradnak meg). A 2026. 11. 25-i PDF változatlan maradt; a 77 „Terv” sorból 25 átkerült a KML folyamatban lévő munkái közé, a fennmaradó 52 „Terv” sor (várható befejezés nélkül) aktív maradt.
+- Vérteserdő: az új KML-ben 23 részletnél „2026.01.15” várható befejezés szerepel (valószínűleg évszám-elírás „2027.01.15” helyett); a térkép a forrás szerinti dátumot mutatja. Az új „Erdőápolási munkák” réteg (10 kézi ápolás, 2 kézi gödörfúrós csemeteültetés) nem fakitermelés, ezért nem került fel.
 - Mecsekerdő: a forrás védettsége és Natura 2000-es státusza mind a 126 részletnél egyezik a NÉBIH-hel. A Power BI-ban közölt részletterület 13 részletnél (Adorjás, Beremend, Besence, Cún, Hirics, Kisszentmárton, Páprád, Vajszló) eltér a NÉBIH-étől, legfeljebb 0,41 ha-ral. A 2026. 11. 23-i importban kiugró volt a „Páprád 40 C” (a forrás 5,64 ha-t írt, a NÉBIH és a közölt határvonal is 2,92 ha-t); ez a részlet azóta lekerült. A térkép a NÉBIH területét mutatja.
 - Mecsekerdő: az ütemezésben a „Terv állapota” mind a 141 részletnél „Engedélyezett”. Ez a felugró ablakban látszik.
 - Mecsekerdő: a lista egyéb részleteket is tartalmaz (utak, nyiladékok, vízfolyások: „Bogdása 23 NY 1”, „Marócsa 13 VI” stb.). Ezek a NÉBIH-ben is megvannak, ezért felkerültek.
